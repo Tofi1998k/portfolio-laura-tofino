@@ -49,6 +49,8 @@ replaceRequired(/(<article\b[^>]*\bid="obra-03"[^>]*>\s*<div class="project-gall
 replaceRequired(/<div class="section-kicker"><span>02 \/ Portafolio<\/span><span>[^<]*<\/span><\/div>/,'','portfolio kicker');
 replaceRequired(/<div class="section-kicker"><span>03 \/ Contacto<\/span><span>[^<]*<\/span><\/div>/,'','contact kicker');
 
+// V13: fit the actual pages, not the surrounding page-turn overscan.
+replaceRequired(/(startPage:page,loop:false,bleed:)false/, '$1true', 'Insaid full-width page framing');
 replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'\n'+carouselCSS+'</style></head>', 'head');
 replaceRequired(/<\/body\s*>/i,()=>'<script>'+(js+'\n'+aboutMotion+'\n'+carouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets/drgo',{recursive:true});
@@ -57,4 +59,4 @@ await writeFile('dist/index.html',source);
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V12: Dr. GO carousel only; all previous refinements preserved.');
+console.log('V13: larger Insaid book, compact controls, previous refinements preserved.');

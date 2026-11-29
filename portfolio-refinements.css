@@ -45,3 +45,17 @@
 @keyframes lt-name-marquee{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @media(max-width:760px){#presentacion .intro-location{top:29%;padding:10px 10px 10px var(--pad);gap:12px}#presentacion .intro-location-copy{font-size:14px}#presentacion .intro-location-icon{width:52px}#presentacion .intro-name.intro-name-marquee{bottom:54px}#presentacion .intro-name-group span{font-size:clamp(58px,15vw,110px)}}
 @media(prefers-reduced-motion:reduce){#presentacion .intro-location-icon svg,#presentacion .intro-name-track{animation:none!important;transform:none!important}}
+
+/* V13: the open spread fills the media column; controls follow the actual book. */
+#creaciones #obra-06 .insaid-viewer{width:100%;max-width:100%;align-self:center}
+#creaciones #obra-06 .iv-stage{width:100%;height:auto;aspect-ratio:1.5456;max-height:none;min-height:0;overflow:visible}
+#creaciones #obra-06 .iv-fallback{width:100%;max-width:none;max-height:none;aspect-ratio:1.5456}
+#creaciones #obra-06 .iv-bottom{position:relative;z-index:6;padding:clamp(8px,1vw,14px) 0 0;margin:0;gap:0}
+#creaciones #obra-06 .iv-controls{margin:0}
+@media(min-width:801px) and (orientation:landscape){
+#creaciones .project-list>#obra-06{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);gap:clamp(16px,2vw,32px);padding:clamp(20px,2.5vw,42px)}
+}
+@media(max-width:767px),(orientation:portrait){
+#creaciones #obra-06 .iv-stage{width:min(100%,540px);margin-inline:auto;aspect-ratio:.7728;max-height:none}
+#creaciones #obra-06 .iv-fallback{width:100%;max-width:none;max-height:none;aspect-ratio:.7728}
+}
