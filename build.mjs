@@ -3,6 +3,8 @@ let source=await readFile('index.html','utf8');
 const css=await readFile('stacking-projects.css','utf8');
 const js=await readFile('stacking-projects.js','utf8');
 const refinements=await readFile('portfolio-refinements.css','utf8');
+const compact=await readFile('portfolio-v09.css','utf8');
+const aboutMotion=await readFile('about-motion.js','utf8');
 function replaceRequired(pattern,replacement,label){
   if(!pattern.test(source))throw new Error('Missing source marker: '+label);
   source=source.replace(pattern,replacement);
@@ -14,11 +16,20 @@ const group='<div class="intro-name-group"><span>Laura Tofiño —</span><span>L
 replaceRequired(/<div class="intro-name"[^>]*>[\s\S]*?<\/div>/, '<div class="intro-name intro-name-marquee" aria-hidden="true"><div class="intro-name-track">'+group+group+'</div></div>', 'portrait name');
 const illustration='<button type="button" class="visual" aria-label="Ampliar: Ilustración de mujer afrocolombiana con frutas"><img src="./assets/ilustracion-palenquera.webp" alt="Ilustración de mujer afrocolombiana con frutas" width="1000" height="1500" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true">↗</span></button>';
 replaceRequired(/(<article\b[^>]*\bid="obra-09"[^>]*>[\s\S]*?)(<\/div><div class="project-info">)/, '$1'+illustration+'$2', 'illustration gallery');
-replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'</style></head>', 'head');
-replaceRequired(/<\/body\s*>/i,()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
+// V09: reuse the existing transparent original portrait rather than altering the face.
+const portrait=source.match(/<img class="portrait"[^>]*\bsrc="([^"]+)"[^>]*>/);
+if(!portrait)throw new Error('Original portrait asset not found');
+replaceRequired(/<div class="intro-image"><img[^>]*><\/div>/,()=>'<div class="intro-image"><img src="'+portrait[1]+'" alt="Retrato de Laura Tofiño en blanco y negro" width="1024" height="1536" decoding="async"></div>','clean portrait background');
+replaceRequired(/<div class="intro-top">[\s\S]*?<\/div>/,'','redundant intro header');
+replaceRequired(/<div class="section-kicker"><span>01 \/ Perfil<\/span><span>[^<]*<\/span><\/div>/,'','profile heading');
+replaceRequired(/<div class="portrait-caption">[\s\S]*?<\/div>/,'','duplicate portrait caption');
+replaceRequired(/<p>Una colección de proyectos[^<]*<\/p>/,'','project introduction');
+
+replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'</style></head>', 'head');
+replaceRequired(/<\/body\s*>/i,()=>'<script>'+(js+'\n'+aboutMotion).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets',{recursive:true});
 await writeFile('dist/index.html',source);
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V08: portrait location and name loop, editorial refinements, fourth illustration. Particle hero and V06 stacking preserved.');
+console.log('V09: clean portrait, sticky about art, scroll rotation and compact typography; V08 changes preserved.');
