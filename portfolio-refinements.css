@@ -21,8 +21,6 @@
 #creaciones #obra-06 .iv-controls button{width:clamp(42px,4vw,56px);height:clamp(42px,4vw,56px);font-size:24px;border-color:currentColor}
 #creaciones #obra-06 .iv-status{min-width:98px;font-size:clamp(12px,1.2vw,16px)}
 @media(min-width:801px){
-#creaciones .project-list>#obra-05,#creaciones .project-list>#obra-07{grid-template-columns:minmax(0,.70fr) minmax(0,1.30fr);gap:clamp(20px,3vw,54px)}
-#creaciones .project-list>#obra-06{grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr);gap:clamp(18px,2.8vw,42px);padding:clamp(20px,3.3vw,54px)}
 }
 @media(max-width:767px),(orientation:portrait){
 #creaciones #obra-06 .iv-stage{aspect-ratio:.7728;max-height:650px}
@@ -53,9 +51,20 @@
 #creaciones #obra-06 .iv-bottom{position:relative;z-index:6;padding:clamp(8px,1vw,14px) 0 0;margin:0;gap:0}
 #creaciones #obra-06 .iv-controls{margin:0}
 @media(min-width:801px) and (orientation:landscape){
-#creaciones .project-list>#obra-06{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);gap:clamp(16px,2vw,32px);padding:clamp(20px,2.5vw,42px)}
 }
 @media(max-width:767px),(orientation:portrait){
 #creaciones #obra-06 .iv-stage{width:min(100%,540px);margin-inline:auto;aspect-ratio:.7728;max-height:none}
 #creaciones #obra-06 .iv-fallback{width:100%;max-width:none;max-height:none;aspect-ratio:.7728}
+}
+
+/* V14: shared project grid; a slightly smaller, centered Insaid spread. */
+@media(min-width:801px){
+  #creaciones .project-list>.project{grid-template-columns:minmax(0,38fr) minmax(0,62fr);padding:clamp(22px,3.4vw,54px);gap:clamp(22px,3.2vw,52px)}
+}
+#creaciones .project-list>.project>.project-info{width:100%;max-width:none}
+#creaciones .project .project-description{max-width:none}
+#creaciones #obra-06 .iv-stage{width:96%;margin-inline:auto;aspect-ratio:1.5456}
+#creaciones #obra-06 .iv-bottom{padding-top:10px}
+@media(max-width:767px),(orientation:portrait){
+  #creaciones #obra-06 .iv-stage{width:min(94%,500px);aspect-ratio:.7728}
 }

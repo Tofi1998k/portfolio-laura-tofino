@@ -33,7 +33,7 @@
   raf=requestAnimationFrame(tick);
  }
  function stop(){clearInterval(auto);auto=null;}
- function syncAuto(){stop();if(enabled&&visible&&!reduced.matches&&!document.hidden)auto=setInterval(()=>{if(!drag&&!raf)settle(Math.round(pos)+1);},4200);pause.textContent=enabled?'Pausar':'Reproducir';pause.setAttribute('aria-pressed',String(!enabled));}
+ function syncAuto(){stop();if(enabled&&visible&&!reduced.matches&&!document.hidden)auto=setInterval(()=>{if(!drag&&!raf)settle(Math.round(pos)+1);},4200);pause.innerHTML=(enabled?"<svg class=\"lt-icon lucide lucide-pause\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" /><rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" /></svg>":"<svg class=\"lt-icon lucide lucide-play\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><polygon points=\"6 3 20 12 6 21 6 3\" /></svg>")+' '+(enabled?'Pausar':'Reproducir');pause.setAttribute('aria-pressed',String(!enabled));}
  function interact(){enabled=false;syncAuto();}
  function advance(delta){interact();settle(Math.round(pos)+delta);}
  root.querySelector('.drgo-prev').addEventListener('click',()=>advance(-1));root.querySelector('.drgo-next').addEventListener('click',()=>advance(1));

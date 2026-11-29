@@ -1,0 +1,14 @@
+
+/* Lucide 0.468.0 — official SVG paths; see licenses/lucide.txt. */
+.lt-icon{display:inline-block;vertical-align:-.15em;width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor}
+.motion-toggle svg.lt-icon{fill:none;width:15px;height:15px}
+.scroll-note::before{content:none}
+.scroll-note .lt-icon{width:16px;height:16px}
+#presentacion .intro-next .lt-icon{width:22px;height:22px}
+#creaciones .project .zoom .lt-icon{width:48%;height:48%}
+#creaciones #obra-06 .iv-controls button .lt-icon{width:24px;height:24px}
+#obra-03 .drgo-toolbar .drgo-arrow .lt-icon{width:21px;height:21px}
+#obra-03 .drgo-toolbar .drgo-pause .lt-icon,#obra-03 .drgo-toolbar .drgo-expand .lt-icon{width:14px;height:14px}
+.close-lightbox .lt-icon,.iv-close .lt-icon{width:25px;height:25px}
+.iv-reader-nav .lt-icon{width:18px;height:18px}
+.email .lt-icon{width:1em;height:1em}

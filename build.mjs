@@ -1,4 +1,5 @@
 import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
+import {icons} from './lucide-icons.mjs';
 let source=await readFile('index.html','utf8');
 const css=await readFile('stacking-projects.css','utf8');
 const js=await readFile('stacking-projects.js','utf8');
@@ -7,6 +8,7 @@ const compact=await readFile('portfolio-v09.css','utf8');
 const aboutMotion=await readFile('about-motion.js','utf8');
 const brandPolish=await readFile('portfolio-v10.css','utf8');
 const carouselCSS=await readFile('drgo-carousel.css','utf8');
+const iconCSS=await readFile('lucide-ui.css','utf8');
 const carouselJS=await readFile('drgo-carousel.js','utf8');
 function replaceRequired(pattern,replacement,label){
   if(!pattern.test(source))throw new Error('Missing source marker: '+label);
@@ -51,12 +53,25 @@ replaceRequired(/<div class="section-kicker"><span>03 \/ Contacto<\/span><span>[
 
 // V13: fit the actual pages, not the surrounding page-turn overscan.
 replaceRequired(/(startPage:page,loop:false,bleed:)false/, '$1true', 'Insaid full-width page framing');
-replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'\n'+carouselCSS+'</style></head>', 'head');
+// V14: official Lucide icons in UI controls, preserving the custom eight-arm brand asterisk.
+const glyphs={'←':'arrow-left','→':'arrow-right','↑':'arrow-up','↓':'arrow-down','↗':'arrow-up-right','↘':'arrow-down-right','×':'x'};
+source=source.replace(/>((?:Contacto|Explorar mi trabajo|Ampliar|Instagram|LinkedIn|WhatsApp|Volver arriba|Anterior|Siguiente)?[ \t]*)([←→↑↓↗↘×])(?=<)/g,(_,label,glyph)=>'>'+label+icons[glyphs[glyph]]);
+replaceRequired(/(<div class="intro-location-icon"[^>]*>)<svg[\s\S]*?<\/svg>/,(_,prefix)=>prefix+icons.globe,'Lucide location globe');
+replaceRequired(/(<span class="scroll-note"[^>]*>)/,(_,prefix)=>prefix+icons['arrow-down'],'Lucide scroll indicator');
+source=source.replace('>← Anterior<','>'+icons['arrow-left']+' Anterior<');
+const oldPause=/<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zm5 0h3v12H9z"\/><\/svg>/g;
+const oldPlay=/<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"\/><\/svg>/g;
+if(!oldPause.test(source)||!oldPlay.test(source))throw Error('Missing original ambient-motion icons');
+source=source.replace(oldPause,()=>icons.pause).replace(oldPlay,()=>icons.play);
+
+replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'\n'+carouselCSS+'\n'+iconCSS+'</style></head>', 'head');
 replaceRequired(/<\/body\s*>/i,()=>'<script>'+(js+'\n'+aboutMotion+'\n'+carouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets/drgo',{recursive:true});
 for(let n=40;n<=45;n++)await copyFile('assets/drgo/'+n+'.webp','dist/assets/drgo/'+n+'.webp');
 await writeFile('dist/index.html',source);
+await mkdir('dist/licenses',{recursive:true});
+await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V13: larger Insaid book, compact controls, previous refinements preserved.');
+console.log('V14: shared project grid, balanced Insaid sizing and official Lucide controls.');
