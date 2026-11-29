@@ -74,4 +74,4 @@ await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V14: shared project grid, balanced Insaid sizing and official Lucide controls.');
+console.log('V15: Dr. GO complete fan layout with responsive spacing; all previous refinements preserved.');

@@ -1,10 +1,10 @@
 /* V11 — project-scoped, original implementation of the tilt / counter-slide carousel. */
 #creaciones #obra-03 .project-gallery{gap:clamp(10px,1.5vw,24px)}
 #obra-03 .drgo-carousel{width:100%;min-width:0;color:inherit;container-type:inline-size;isolation:isolate}
-#obra-03 .drgo-deck{position:relative;width:100%;height:calc(clamp(126px,50cqw,330px) * 1.25 + 32px);perspective:1100px;perspective-origin:50% 50%;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+#obra-03 .drgo-deck{position:relative;width:100%;height:calc(min(32cqw,330px) * 1.25 + 40px);perspective:1100px;perspective-origin:50% 50%;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
 #obra-03 .drgo-deck.is-dragging{cursor:grabbing}
-#obra-03 .drgo-card{position:absolute;left:50%;top:16px;width:clamp(126px,50cqw,330px);aspect-ratio:4/5;max-width:none;margin:0;padding:0;border:0;border-radius:clamp(10px,2cqw,20px);overflow:hidden;background:#141414;box-shadow:0 10px 24px #1c101633;will-change:transform;transform:translateX(-50%);cursor:inherit}
-#obra-03 .drgo-card img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;pointer-events:none;clip-path:none;border-radius:0;will-change:transform}
+#obra-03 .drgo-card{position:absolute;left:50%;top:20px;width:min(32cqw,330px);aspect-ratio:4/5;max-width:none;margin:0;padding:0;border:0;border-radius:clamp(10px,2cqw,20px);overflow:hidden;background:#141414;box-shadow:0 10px 24px #1c101633;will-change:transform;transform:translateX(-50%);cursor:inherit}
+#obra-03 .drgo-card img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;pointer-events:none;clip-path:none;border-radius:0;will-change:transform}
 #obra-03 .drgo-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #f7f5ef33}
 #obra-03 .drgo-toolbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(8px,2cqw,16px);padding:4px 0}
 #obra-03 .drgo-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid currentColor;color:inherit;background:transparent;border-radius:999px;padding:9px 13px;font-size:12px;cursor:pointer;line-height:1}
@@ -14,5 +14,8 @@
 #obra-03 .drgo-progress{height:2px;background:currentColor;opacity:.8;width:min(110px,40%);position:relative;margin:12px auto 0;border-radius:2px}
 #obra-03 .drgo-progress::before{content:"";position:absolute;inset:-2px auto -2px 0;width:16.6667%;border-radius:4px;background:currentColor;transform:translateX(calc(var(--drgo-index,0) * 100%));transition:transform .3s}
 #obra-03 .drgo-carousel:not(.drgo-ready) .drgo-card:not(:first-child){display:none}
-@media(max-width:480px){#obra-03 .drgo-deck{height:calc(clamp(126px,54cqw,300px)*1.25 + 30px)}#obra-03 .drgo-card{width:clamp(126px,54cqw,300px)}#obra-03 .drgo-toolbar{gap:7px}#obra-03 .drgo-toolbar button{font-size:11px;padding:8px 10px}#obra-03 .drgo-toolbar .drgo-arrow{width:36px;height:36px;font-size:19px}}
+@media(max-width:480px){#obra-03 .drgo-toolbar{gap:7px}#obra-03 .drgo-toolbar button{font-size:11px;padding:8px 10px}#obra-03 .drgo-toolbar .drgo-arrow{width:36px;height:36px;font-size:19px}}
 @media(prefers-reduced-motion:reduce){#obra-03 .drgo-card,#obra-03 .drgo-card img{will-change:auto}#obra-03 .drgo-progress::before{transition:none}}
+
+/* V15 — fit the complete fan inside the media column. Narrow columns show three cards. */
+@container(max-width:420px){#obra-03 .drgo-deck{height:calc(52cqw * 1.25 + 36px)}#obra-03 .drgo-card{width:52cqw;top:18px}}
