@@ -31,6 +31,10 @@ const portrait=source.match(/<img class="portrait"[^>]*\bsrc="([^"]+)"[^>]*>/);
 if(!portrait)throw new Error('Original portrait asset not found');
 replaceRequired(/<div class="intro-image"><img[^>]*><\/div>/,()=>'<div class="intro-image"><img src="'+portrait[1]+'" alt="Retrato de Laura Tofiño en blanco y negro" width="1024" height="1536" decoding="async"></div>','clean portrait background');
 replaceRequired(/<div class="intro-top">[\s\S]*?<\/div>/,'','redundant intro header');
+// V21: replace only the biography portrait, after the hero has captured the original.
+replaceRequired(/<img class="portrait"[^>]*>/,()=>'<img class="portrait" src="./assets/biografia-v21.webp" alt="Retrato de Laura Tofiño en blanco y negro, con gafas y gorra" width="960" height="1225" loading="lazy" decoding="async">','new biography portrait');
+const biographyCSS='#sobre-mi .portrait-bg .portrait{width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom}';
+
 replaceRequired(/<div class="section-kicker"><span>01 \/ Perfil<\/span><span>[^<]*<\/span><\/div>/,'','profile heading');
 replaceRequired(/<div class="portrait-caption">[\s\S]*?<\/div>/,'','duplicate portrait caption');
 replaceRequired(/<p>Una colección de proyectos[^<]*<\/p>/,'','project introduction');
@@ -95,7 +99,7 @@ replaceRequired(/function changed\(\)\{init\(\)\}/,"function changed(){init()}wi
 replaceRequired(/maxPixelRatio:1\.8/,"maxPixelRatio:matchMedia('(max-width:800px)').matches?1.35:1.8",'mobile book resolution');
 source=motionCalls(source);
 source=source.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,tag=>motionCSS(tag));
-const allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS].join('\n'));
+const allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS,biographyCSS].join('\n'));
 
 replaceRequired(/<\/head\s*>/i,()=>'<style>'+allMotionCSS+'</style></head>', 'head');
 replaceRequired(/<head\b[^>]*>/i,tag=>tag+'<script>'+motionPreference.replace(/<\/script/gi,'<\\/script')+'</script>','early motion preference');
@@ -107,6 +111,7 @@ replaceRequired(/<body\b[^>]*>/i,tag=>tag+loaderMarkup+'<script>'+motionCalls(lo
 replaceRequired(/<\/body\s*>/i,()=>'<script>'+motionCalls(js+'\n'+aboutMotion+'\n'+carouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets/drgo',{recursive:true});
 for(let n=40;n<=45;n++)await copyFile('assets/drgo/'+n+'.webp','dist/assets/drgo/'+n+'.webp');
+await copyFile('assets/biografia-v21.webp','dist/assets/biografia-v21.webp');
 await writeFile('dist/index.html',source);
 await mkdir('dist/licenses',{recursive:true});
 await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
