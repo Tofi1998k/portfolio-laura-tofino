@@ -12,6 +12,8 @@ const iconCSS=await readFile('lucide-ui.css','utf8');
 const navbarCSS=await readFile('navbar-glass.css','utf8');
 const loaderCSS=await readFile('step-curtain.css','utf8');
 const loaderJS=await readFile('step-curtain.js','utf8');
+const mobileCSS=await readFile('mobile-motion.css','utf8');
+const motionPreference=await readFile('motion-preference.js','utf8');
 const carouselJS=await readFile('drgo-carousel.js','utf8');
 function replaceRequired(pattern,replacement,label){
   if(!pattern.test(source))throw new Error('Missing source marker: '+label);
@@ -72,13 +74,37 @@ const companyLink=(name,url)=>'<a class="experience-link" href="'+url+'" target=
 replaceRequired(/(ZIRA)(\s*·\s*)(Clínica de Occidente)(\s*·\s*)(Mimusa)/,(_,zira,sep1,clinica,sep2,mimusa)=>companyLink(zira,'https://zira.agency/')+sep1+companyLink(clinica,'https://clinicadeoccidente.com.co/')+sep2+companyLink(mimusa,'https://www.mimusa.io/'),'experience company links');
 const experienceCSS='#sobre-mi .experience-link{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none}#sobre-mi .experience-link:hover,#sobre-mi .experience-link:focus-visible{text-decoration:underline;text-underline-offset:.2em}';
 
-replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'\n'+carouselCSS+'\n'+iconCSS+'\n'+navbarCSS+'\n'+loaderCSS+'\n'+experienceCSS+'</style></head>', 'head');
+// V19: apply the same motion policy to original scripts, all add-ons and CSS.
+const motionCalls=s=>s.replace(/matchMedia\(\s*(['"])\(prefers-reduced-motion:\s*reduce\)\1\s*\)/g,'window.ltMotion');
+function motionCSS(s){
+ return s.replace(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g,(_,rules)=>rules.replace(/([^{}]+)\{([^{}]*)\}/g,(__,selectors,body)=>selectors.split(',').map(selector=>{
+  const sel=selector.trim(),root='html[data-lt-motion="reduced"]';
+  return /^html(?=[\s.:#\[>+~]|$)/.test(sel)?sel.replace(/^html/,root):root+' '+sel;
+ }).join(',')+'{'+body+'}'));
+}
+// Robust animated fallback for touch devices: avoid decode failures and recover a lost WebGL context.
+replaceRequired(/let backend=null,raf=0,/,'let forceCanvas=false,backend=null,raf=0,','particle recovery flag');
+replaceRequired(/await logo\.decode\(\);/,'if(logo.decode){try{await logo.decode()}catch(e){if(!logo.naturalWidth)await new Promise((resolve,reject)=>{if(logo.complete){logo.naturalWidth?resolve():reject(e)}else{logo.addEventListener("load",resolve,{once:true});logo.addEventListener("error",reject,{once:true})}})}}else if(!logo.complete){await new Promise((resolve,reject)=>{logo.addEventListener("load",resolve,{once:true});logo.addEventListener("error",reject,{once:true})})}','logo image decode fallback');
+replaceRequired(/if\(window\.THREE\)\{try\{backend=makeThree/,'if(!forceCanvas&&window.THREE){try{backend=makeThree','Three recovery');
+replaceRequired(/if\(!backend\)\{try\{backend=makeNative\(data,count\);mode='native'\}catch\(e\)\{backend=makeCanvas2D\(data,count\);mode='canvas2d'\}\}/,"if(!backend&&!forceCanvas){try{backend=makeNative(data,count);mode='native'}catch(e){backend=null}}if(!backend){backend=makeCanvas2D(data,count);mode='canvas2d'}",'animated Canvas fallback');
+replaceRequired(/if\(active&&backend===ownBackend\)staticMode\(\)/,'if(active&&backend===ownBackend){forceCanvas=true;init()}','recover lost WebGL context');
+replaceRequired(/if\(window\.gsap&&window\.ScrollTrigger\)/,"if(!matchMedia('(pointer: coarse)').matches&&window.gsap&&window.ScrollTrigger)",'stable native mobile scroll pin');
+replaceRequired(/const w=stage\.clientWidth,h=stage\.clientHeight,dpr=Math\.min\(devicePixelRatio\|\|1,1\.5\);/,'const w=stage.clientWidth,h=stage.clientHeight,dpr=Math.min(devicePixelRatio||1,narrow.matches?1.35:1.5);if(!w||!h)return;','mobile render sizing');
+replaceRequired(/observer=new IntersectionObserver\(\(\[entry\]\)=>\{visible=entry\.isIntersecting;if\(visible\)wake\(\);else stop\(\)\}\);observer\.observe\(stage\);resizeObserver=new ResizeObserver\(resize\);resizeObserver\.observe\(stage\);wake\(\)/,"if('IntersectionObserver' in window){observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else stop()});observer.observe(stage)}if('ResizeObserver' in window){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage)}wake()",'observer fallback');
+replaceRequired(/function changed\(\)\{init\(\)\}/,"function changed(){init()}window.addEventListener('resize',resize,{passive:true});",'mobile orientation and viewport resize');
+replaceRequired(/maxPixelRatio:1\.8/,"maxPixelRatio:matchMedia('(max-width:800px)').matches?1.35:1.8",'mobile book resolution');
+source=motionCalls(source);
+source=source.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,tag=>motionCSS(tag));
+const allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS].join('\n'));
+
+replaceRequired(/<\/head\s*>/i,()=>'<style>'+allMotionCSS+'</style></head>', 'head');
+replaceRequired(/<head\b[^>]*>/i,tag=>tag+'<script>'+motionPreference.replace(/<\/script/gi,'<\\/script')+'</script>','early motion preference');
 const loaderBars=Array.from({length:7},()=>'<div class="lt-step-bar" aria-hidden="true"><div class="lt-step-band"></div><div class="lt-step-band"></div><div class="lt-step-band"></div></div>').join('');
 const wheel='<div class="lt-step-digit"><div class="lt-step-wheel">'+[0,1,2,3,4,5,6,7,8,9,0].map(d=>'<span>'+d+'</span>').join('')+'</div></div>';
 const loaderMarkup='<div id="lt-step-loader" role="progressbar" aria-label="Cargando portafolio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+loaderBars+'<div class="lt-step-counter" aria-hidden="true"><span class="lt-step-label">Cargando</span><div class="lt-step-digits">'+wheel.repeat(3)+'</div></div></div>';
-replaceRequired(/<body\b[^>]*>/i,tag=>tag+loaderMarkup+'<script>'+loaderJS.replace(/<\/script/gi,'<\\/script')+'</script>','early branded loader');
+replaceRequired(/<body\b[^>]*>/i,tag=>tag+loaderMarkup+'<script>'+motionCalls(loaderJS).replace(/<\/script/gi,'<\\/script')+'</script>','early branded loader');
 
-replaceRequired(/<\/body\s*>/i,()=>'<script>'+(js+'\n'+aboutMotion+'\n'+carouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
+replaceRequired(/<\/body\s*>/i,()=>'<script>'+motionCalls(js+'\n'+aboutMotion+'\n'+carouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets/drgo',{recursive:true});
 for(let n=40;n<=45;n++)await copyFile('assets/drgo/'+n+'.webp','dist/assets/drgo/'+n+'.webp');
 await writeFile('dist/index.html',source);
@@ -87,4 +113,4 @@ await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V18: link the three existing experience company names; preserve all previous refinements.');
+console.log('V19: responsive mobile animation parity, WebGL recovery and explicit motion preference.');
