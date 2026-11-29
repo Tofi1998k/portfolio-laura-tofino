@@ -26,11 +26,14 @@ const group='<div class="intro-name-group"><span>Laura Tofiño —</span><span>L
 replaceRequired(/<div class="intro-name"[^>]*>[\s\S]*?<\/div>/, '<div class="intro-name intro-name-marquee" aria-hidden="true"><div class="intro-name-track">'+group+group+'</div></div>', 'portrait name');
 const illustration='<button type="button" class="visual" aria-label="Ampliar: Ilustración de mujer afrocolombiana con frutas"><img src="./assets/ilustracion-palenquera.webp" alt="Ilustración de mujer afrocolombiana con frutas" width="1000" height="1500" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true">↗</span></button>';
 replaceRequired(/(<article\b[^>]*\bid="obra-09"[^>]*>[\s\S]*?)(<\/div><div class="project-info">)/, '$1'+illustration+'$2', 'illustration gallery');
-// V09: reuse the existing transparent original portrait rather than altering the face.
-const portrait=source.match(/<img class="portrait"[^>]*\bsrc="([^"]+)"[^>]*>/);
-if(!portrait)throw new Error('Original portrait asset not found');
-replaceRequired(/<div class="intro-image"><img[^>]*><\/div>/,()=>'<div class="intro-image"><img src="'+portrait[1]+'" alt="Retrato de Laura Tofiño en blanco y negro" width="1024" height="1536" decoding="async"></div>','clean portrait background');
+// V21: use the supplied cover photograph independently of the biography.
+replaceRequired(/<div class="intro-image"><img[^>]*><\/div>/,()=>'<div class="intro-image"><img src="./assets/portada-v21.webp" alt="Retrato de Laura Tofiño en blanco y negro, con gafas y brazos cruzados" width="1100" height="1375" decoding="async"></div>','new cover portrait');
+const coverCSS='#presentacion .intro-image{isolation:isolate}#presentacion .intro-image img{mix-blend-mode:multiply;height:130%}@media(max-width:800px){#presentacion .intro-image img{height:86%;top:14%;max-width:100%;object-position:center bottom}}';
 replaceRequired(/<div class="intro-top">[\s\S]*?<\/div>/,'','redundant intro header');
+// V21: replace only the biography portrait with its separate asset.
+replaceRequired(/<img class="portrait"[^>]*>/,()=>'<img class="portrait" src="./assets/biografia-v21.webp" alt="Retrato de Laura Tofiño en blanco y negro, con gafas y gorra" width="960" height="1225" loading="lazy" decoding="async">','new biography portrait');
+const biographyCSS='#sobre-mi .portrait-bg .portrait{width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom}';
+
 replaceRequired(/<div class="section-kicker"><span>01 \/ Perfil<\/span><span>[^<]*<\/span><\/div>/,'','profile heading');
 replaceRequired(/<div class="portrait-caption">[\s\S]*?<\/div>/,'','duplicate portrait caption');
 replaceRequired(/<p>Una colección de proyectos[^<]*<\/p>/,'','project introduction');
@@ -95,7 +98,7 @@ replaceRequired(/function changed\(\)\{init\(\)\}/,"function changed(){init()}wi
 replaceRequired(/maxPixelRatio:1\.8/,"maxPixelRatio:matchMedia('(max-width:800px)').matches?1.35:1.8",'mobile book resolution');
 source=motionCalls(source);
 source=source.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,tag=>motionCSS(tag));
-const allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS].join('\n'));
+const allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS,biographyCSS,coverCSS].join('\n'));
 
 replaceRequired(/<\/head\s*>/i,()=>'<style>'+allMotionCSS+'</style></head>', 'head');
 replaceRequired(/<head\b[^>]*>/i,tag=>tag+'<script>'+motionPreference.replace(/<\/script/gi,'<\\/script')+'</script>','early motion preference');
@@ -107,10 +110,12 @@ replaceRequired(/<body\b[^>]*>/i,tag=>tag+loaderMarkup+'<script>'+motionCalls(lo
 replaceRequired(/<\/body\s*>/i,()=>'<script>'+motionCalls(js+'\n'+aboutMotion+'\n'+carouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets/drgo',{recursive:true});
 for(let n=40;n<=45;n++)await copyFile('assets/drgo/'+n+'.webp','dist/assets/drgo/'+n+'.webp');
+await copyFile('assets/biografia-v21.webp','dist/assets/biografia-v21.webp');
+await copyFile('assets/portada-v21.webp','dist/assets/portada-v21.webp');
 await writeFile('dist/index.html',source);
 await mkdir('dist/licenses',{recursive:true});
 await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V19: responsive mobile animation parity, WebGL recovery and explicit motion preference.');
+console.log('V21: independent new cover and biography photographs; prior responsive motion preserved.');
