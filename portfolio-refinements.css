@@ -1,0 +1,47 @@
+/* V07/V08: editorial and portrait refinements. V06 stack behavior remains intact. */
+#creaciones .project .visual img{border-radius:clamp(10px,1.6vw,24px)}
+#creaciones #obra-09 .project-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.8vw,26px)}
+#creaciones #obra-09 .visual:last-child{grid-column:auto;width:100%;justify-self:stretch}
+#creaciones #obra-09 .visual img{aspect-ratio:auto}
+#creaciones #obra-05 .project-gallery{gap:clamp(4px,.6vw,10px)}
+#creaciones #obra-05 .visual,#creaciones #obra-07 .visual{position:relative;overflow:hidden}
+#creaciones #obra-05 .visual:first-child{aspect-ratio:1440/950}
+#creaciones #obra-05 .visual:last-child{aspect-ratio:1500/750}
+#creaciones #obra-05 .visual img,#creaciones #obra-07 .visual img{position:absolute;height:auto;max-width:none;max-height:none;transform:none!important}
+#creaciones #obra-05 .visual:first-child img{width:125%;left:-12.5%;top:-10.53%}
+#creaciones #obra-05 .visual:last-child img{width:120%;left:-10%;top:-15.33%}
+#creaciones #obra-07 .visual{aspect-ratio:1.36}
+#creaciones #obra-07 .visual img{width:145%;left:-29.5%;top:-12%}
+#creaciones #obra-06 .iv-top,#creaciones #obra-06 .iv-instruction,#creaciones #obra-06 .iv-actions{display:none!important}
+#creaciones #obra-06 .insaid-viewer{width:100%;align-self:start;container-type:inline-size}
+#creaciones #obra-06 .iv-stage{height:auto;aspect-ratio:1.5456;max-height:720px;min-height:0}
+#creaciones #obra-06 .iv-fallback{width:100%;max-width:1112px;max-height:100%;aspect-ratio:1.5456}
+#creaciones #obra-06 .iv-bottom{display:flex;justify-content:center;align-items:center;padding:12px 0 0;border:0;gap:0}
+#creaciones #obra-06 .iv-controls{gap:clamp(8px,1.2vw,20px)}
+#creaciones #obra-06 .iv-controls button{width:clamp(42px,4vw,56px);height:clamp(42px,4vw,56px);font-size:24px;border-color:currentColor}
+#creaciones #obra-06 .iv-status{min-width:98px;font-size:clamp(12px,1.2vw,16px)}
+@media(min-width:801px){
+#creaciones .project-list>#obra-05,#creaciones .project-list>#obra-07{grid-template-columns:minmax(0,.70fr) minmax(0,1.30fr);gap:clamp(20px,3vw,54px)}
+#creaciones .project-list>#obra-06{grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr);gap:clamp(18px,2.8vw,42px);padding:clamp(20px,3.3vw,54px)}
+}
+@media(max-width:767px),(orientation:portrait){
+#creaciones #obra-06 .iv-stage{aspect-ratio:.7728;max-height:650px}
+#creaciones #obra-06 .iv-fallback{width:min(100%,502px);max-height:100%;aspect-ratio:.7728}
+}
+@media(max-width:480px){#creaciones #obra-09 .project-gallery{gap:10px}}
+/* Portrait hero: a branded location capsule and seamless left-to-right name loop. */
+#presentacion .intro-top .intro-old-location{visibility:hidden}
+#presentacion .intro-location{position:absolute;z-index:2;left:0;top:40%;transform:translateY(-50%);display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,2vw,28px);padding:clamp(12px,1.55vw,22px) clamp(12px,1.55vw,22px) clamp(12px,1.55vw,22px) var(--pad);background:#A23128;color:#F7F5EF;border-radius:0 999px 999px 0;box-shadow:0 12px 36px #302b2818}
+#presentacion .intro-location-copy{font-size:clamp(14px,1.65vw,25px);line-height:1.23;letter-spacing:-.035em;font-weight:500}
+#presentacion .intro-location-copy span{display:block}
+#presentacion .intro-location-icon{width:clamp(62px,6.3vw,100px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#F7F5EF;color:#A23128;overflow:hidden;flex:none}
+#presentacion .intro-location-icon svg{width:58%;height:58%;display:block;max-width:none;animation:lt-globe-rotate 9s linear infinite;transform-origin:50% 50%}
+@keyframes lt-globe-rotate{to{transform:rotate(360deg)}}
+#presentacion .intro-name.intro-name-marquee{position:absolute;left:0;right:0;bottom:clamp(25px,5vh,65px);margin:0;overflow:hidden;transform:none;white-space:nowrap;z-index:1;color:#F7F5EF;pointer-events:none;text-shadow:0 2px 24px #0002}
+#presentacion .intro-name-track{width:max-content;display:flex;flex:none;animation:lt-name-marquee 22s linear infinite;will-change:transform}
+#presentacion .intro-name-group{display:flex;flex:none;min-width:100vw;align-items:center;justify-content:space-around}
+#presentacion .intro-name-group span{display:block;padding-inline:clamp(12px,1.8vw,32px);font-size:clamp(68px,15.5vw,245px);line-height:1.04;font-weight:500;letter-spacing:-.085em}
+#presentacion .intro-next{z-index:3}
+@keyframes lt-name-marquee{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+@media(max-width:760px){#presentacion .intro-location{top:29%;padding:10px 10px 10px var(--pad);gap:12px}#presentacion .intro-location-copy{font-size:14px}#presentacion .intro-location-icon{width:52px}#presentacion .intro-name.intro-name-marquee{bottom:54px}#presentacion .intro-name-group span{font-size:clamp(58px,15vw,110px)}}
+@media(prefers-reduced-motion:reduce){#presentacion .intro-location-icon svg,#presentacion .intro-name-track{animation:none!important;transform:none!important}}
