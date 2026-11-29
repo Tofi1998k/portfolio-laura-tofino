@@ -1,0 +1,20 @@
+/* V17 — Step Curtain Preloader, adapted to Laura Tofiño's brand.
+   Interaction reference: Made for Award (MIT), https://www.madeforaward.com/ui/interactions/step-curtain-preloader */
+html.lt-preloading,html.lt-preloading body{overflow:hidden!important;overscroll-behavior:none}
+#lt-step-loader{display:none;position:fixed;inset:0;z-index:2147483646;overflow:hidden;isolation:isolate;background:#76251e;color:#F7F5EF;touch-action:none;pointer-events:auto;font-family:Poppins,Arial,sans-serif}
+html.lt-preloading #lt-step-loader{display:flex}
+#lt-step-loader .lt-step-bar{position:relative;flex:1 0 0%;min-width:0;height:100%;margin-right:-1px;overflow:hidden;transform:scaleY(0);transform-origin:bottom;transition:transform .4s cubic-bezier(.22,1,.36,1);will-change:transform}
+#lt-step-loader .lt-step-band{position:absolute;inset:0;will-change:transform}
+#lt-step-loader .lt-step-band:nth-child(1){background:#F7F5EF}
+#lt-step-loader .lt-step-band:nth-child(2){background:#EAE6D7}
+#lt-step-loader .lt-step-band:nth-child(3){background:#A23128}
+#lt-step-loader .lt-step-counter{position:absolute;inset:0;pointer-events:none;z-index:2;transition:transform .4s cubic-bezier(.55,.055,.675,.19),opacity .4s ease}
+#lt-step-loader .lt-step-label{position:absolute;top:max(24px,3vw);right:max(24px,3vw);font-size:clamp(13px,1.5vw,18px);letter-spacing:.04em;font-weight:500}
+#lt-step-loader .lt-step-digits{position:absolute;bottom:max(18px,2vw);left:max(18px,2.5vw);display:flex;font-size:clamp(86px,27vw,420px);line-height:1;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.065em}
+#lt-step-loader .lt-step-digit{height:1em;overflow:hidden}
+#lt-step-loader .lt-step-wheel{will-change:transform}
+#lt-step-loader .lt-step-wheel>span{display:block;height:1em;line-height:1;text-align:center}
+#lt-step-loader.lt-step-leaving .lt-step-counter{transform:translateY(-18%);opacity:0}
+#lt-step-loader.lt-step-sweep{background:transparent;pointer-events:auto}
+#lt-step-loader.lt-step-sweep .lt-step-band{transform:translateY(-101%);transition:transform .85s cubic-bezier(.87,0,.13,1);transition-delay:var(--lt-step-delay)}
+@media(prefers-reduced-motion:reduce){#lt-step-loader .lt-step-bar{transform:scaleY(1);transition:none}#lt-step-loader .lt-step-counter{transition:none}#lt-step-loader.lt-step-leaving{opacity:0;transition:opacity .22s ease}}
