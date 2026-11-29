@@ -5,6 +5,7 @@ const js=await readFile('stacking-projects.js','utf8');
 const refinements=await readFile('portfolio-refinements.css','utf8');
 const compact=await readFile('portfolio-v09.css','utf8');
 const aboutMotion=await readFile('about-motion.js','utf8');
+const brandPolish=await readFile('portfolio-v10.css','utf8');
 function replaceRequired(pattern,replacement,label){
   if(!pattern.test(source))throw new Error('Missing source marker: '+label);
   source=source.replace(pattern,replacement);
@@ -25,11 +26,24 @@ replaceRequired(/<div class="section-kicker"><span>01 \/ Perfil<\/span><span>[^<
 replaceRequired(/<div class="portrait-caption">[\s\S]*?<\/div>/,'','duplicate portrait caption');
 replaceRequired(/<p>Una colección de proyectos[^<]*<\/p>/,'','project introduction');
 
-replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'</style></head>', 'head');
+// V10: one rounded eight-arm brand symbol for every decorative asterisk in the interface.
+const brandStar='<g class="brand-asterisk" transform="rotate(22.5 50 50)" stroke="currentColor" stroke-width="12.5" stroke-linecap="round" fill="none"><path d="M50 9V91 M9 50H91 M21 21L79 79 M79 21L21 79"/></g>';
+const sharpStar=/<path fill="currentColor" d="M50 0 58 35 82 9 89 20 67 44 100 43 100 57 67 56 89 80 82 91 58 65 50 100 42 65 18 91 11 80 33 56 0 57 0 43 33 44 11 20 18 9 42 35Z"\s*\/>/g;
+const starCount=[...source.matchAll(sharpStar)].length;
+if(starCount!==2)throw new Error('Unexpected number of original decorative stars: '+starCount);
+source=source.replace(sharpStar,()=>brandStar);
+replaceRequired(/(<a class="wordmark"[^>]*>LT)<span>\*<\/span>/,(_,prefix)=>prefix+'<span class="wordmark-asterisk" aria-hidden="true"><svg viewBox="0 0 100 100">'+brandStar+'</svg></span>','navigation asterisk');
+const emphasis=['Artes Visuales y Artes Plásticas','procesos analógicos y digitales','sensibilidad artística','pensamiento gráfico','diseño editorial','comunicación publicitaria','la composición, el color, la tipografía y la imagen','la experimentación','cuidado por los detalles','coherencia visual'];
+replaceRequired(/<p>Mi formación en Artes Visuales[\s\S]*?<\/p>\s*<p>Me interesa explorar[\s\S]*?<\/p>/,paragraphs=>{
+ for(const phrase of emphasis){if(!paragraphs.includes(phrase))throw new Error('Missing profile emphasis: '+phrase);paragraphs=paragraphs.replace(phrase,'<strong>'+phrase+'</strong>');}
+ return paragraphs;
+},'profile body emphasis');
+
+replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'</style></head>', 'head');
 replaceRequired(/<\/body\s*>/i,()=>'<script>'+(js+'\n'+aboutMotion).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets',{recursive:true});
 await writeFile('dist/index.html',source);
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V09: clean portrait, sticky about art, scroll rotation and compact typography; V08 changes preserved.');
+console.log('V10: rounded brand asterisks, profile text emphasis and rounded portrait frame; V09 preserved.');

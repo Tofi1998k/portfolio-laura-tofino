@@ -1,0 +1,6 @@
+/* V10 — brand consistency and text hierarchy. */
+#sobre-mi .about-copy > p:not(.lead):not(.eyebrow) strong{font-weight:600;color:inherit}
+#sobre-mi .portrait-bg{border-radius:clamp(16px,2.2vw,34px);overflow:hidden}
+#sobre-mi .portrait-bg .portrait{border-radius:inherit}
+.site-nav .wordmark-asterisk{display:inline-flex;align-items:center;justify-content:center;width:.74em;height:.74em;margin-left:.10em;vertical-align:top;transform:translateY(.12em);font-size:inherit;line-height:1}
+.site-nav .wordmark-asterisk svg{display:block;width:100%;height:100%;overflow:visible}
