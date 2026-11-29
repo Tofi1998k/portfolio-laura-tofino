@@ -5,13 +5,13 @@
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const labels = {'top':'Inicio','presentacion':'Laura Tofiño','sobre-mi':'Sobre mí','creaciones':'Proyectos','contacto':'Contacto'};
   const css = document.createElement('style');
-  css.textContent = '.lt-curtain{position:fixed;inset:0;z-index:2147483000;pointer-events:none;visibility:hidden;overflow:hidden;isolation:isolate}.lt-curtain.active{visibility:visible;pointer-events:auto;touch-action:none}.lt-curtain svg{position:absolute;width:100%;height:100%;inset:0;display:block}.lt-curtain .lt-sheet{fill:var(--ink,#A23128)}.lt-curtain .lt-edge{fill:none;stroke:var(--paper,#F7F5EF);stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:.68}.lt-curtain-label{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--paper,#F7F5EF);font-family:Poppins,Arial,sans-serif;font-size:clamp(30px,7vw,100px);font-weight:500;letter-spacing:-.065em;line-height:1.12;text-align:center;padding:24px;opacity:0;transform:translateY(14px)}@media(prefers-reduced-motion:reduce){.lt-curtain{display:none!important}}';
+  css.textContent = '.lt-curtain{position:fixed;inset:0;z-index:2147483000;pointer-events:none;visibility:hidden;overflow:hidden;isolation:isolate}.lt-curtain.active{visibility:visible;pointer-events:auto;touch-action:none}.lt-curtain svg{position:absolute;width:100%;height:100%;inset:0;display:block;max-width:none;max-height:none}.lt-curtain .lt-sheet{fill:#A23128}.lt-curtain .lt-edge{fill:none;stroke:#F7F5EF;stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:.68}.lt-curtain-label{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#F7F5EF;font-family:Poppins,Arial,sans-serif;font-size:clamp(30px,7vw,100px);font-weight:500;letter-spacing:-.065em;line-height:1.12;text-align:center;padding:24px;opacity:0;transform:translateY(14px)}@media(prefers-reduced-motion:reduce){.lt-curtain{display:none!important}}';
   document.head.append(css);
   const overlay = document.createElement('div');
   overlay.className='lt-curtain';
   overlay.setAttribute('aria-hidden','true');
   overlay.innerHTML='<svg preserveAspectRatio="none" viewBox="0 0 1000 1000" aria-hidden="true"><path class="lt-sheet"></path><path class="lt-edge"></path></svg><div class="lt-curtain-label"></div>';
-  document.body.append(overlay);
+  document.body.prepend(overlay);
   const svg=overlay.querySelector('svg'), sheet=overlay.querySelector('.lt-sheet'), edge=overlay.querySelector('.lt-edge'), label=overlay.querySelector('.lt-curtain-label');
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -42,13 +42,13 @@
     try {
       label.textContent=labels[id]; label.style.opacity='0';label.style.transform='translateY(14px)';
       render(1,1.08,0,0,'top');overlay.classList.add('active');
-      await animate(720,t=>{
+      await animate(900,t=>{
         render(1-1.02*ease(t),1.08,.16*Math.sin(Math.PI*t),0,'top');
         const a=clamp((t-.55)/.4);label.style.opacity=String(a);label.style.transform='translateY('+14*(1-a)+'px)';
       });
       jump(id,target);
-      await wait(240);
-      await animate(760,t=>{
+      await wait(350);
+      await animate(950,t=>{
         const a=1-clamp(t/.38);label.style.opacity=String(a);label.style.transform='translateY('+(-16*(1-a))+'px)';
         render(-.08,1.08-1.2*ease(t),0,.16*Math.sin(Math.PI*t),'bottom');
       });
@@ -68,6 +68,19 @@
     event.preventDefault();
     if(!busy)navigate(id,target);
   },true);
+  async function entrance(){
+    if(motion.matches||busy)return;
+    busy=true;
+    const text='Laura Tofiño';
+    try{
+      label.textContent=text;label.style.opacity='0';label.style.transform='translateY(20px) scaleX(.86)';
+      render(-.08,1.08,0,0,'bottom');overlay.classList.add('active');
+      await animate(620,t=>{const a=ease(t);label.style.opacity=String(a);label.style.transform='translateY('+20*(1-a)+'px) scaleX('+(.86+.14*a)+')';});
+      await animate(950,t=>{const a=1-clamp(t/.48);label.style.opacity=String(a);label.style.transform='translateY('+(-24*(1-a))+'px) scaleX('+(1+.12*t)+')';render(-.08,1.08-1.21*ease(t),0,.16*Math.sin(Math.PI*t),'bottom');});
+    }finally{overlay.classList.remove('active');label.style.opacity='0';busy=false;}
+  }
+  document.documentElement.dataset.curvedTransition='v05';
+  entrance();
   overlay.addEventListener('wheel',e=>{if(busy)e.preventDefault();},{passive:false});
   overlay.addEventListener('touchmove',e=>{if(busy)e.preventDefault();},{passive:false});
 })();
