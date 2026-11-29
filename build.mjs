@@ -9,6 +9,7 @@ const aboutMotion=await readFile('about-motion.js','utf8');
 const brandPolish=await readFile('portfolio-v10.css','utf8');
 const carouselCSS=await readFile('drgo-carousel.css','utf8');
 const iconCSS=await readFile('lucide-ui.css','utf8');
+const navbarCSS=await readFile('navbar-glass.css','utf8');
 const carouselJS=await readFile('drgo-carousel.js','utf8');
 function replaceRequired(pattern,replacement,label){
   if(!pattern.test(source))throw new Error('Missing source marker: '+label);
@@ -64,7 +65,7 @@ const oldPlay=/<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10
 if(!oldPause.test(source)||!oldPlay.test(source))throw Error('Missing original ambient-motion icons');
 source=source.replace(oldPause,()=>icons.pause).replace(oldPlay,()=>icons.play);
 
-replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'\n'+carouselCSS+'\n'+iconCSS+'</style></head>', 'head');
+replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'\n'+carouselCSS+'\n'+iconCSS+'\n'+navbarCSS+'</style></head>', 'head');
 replaceRequired(/<\/body\s*>/i,()=>'<script>'+(js+'\n'+aboutMotion+'\n'+carouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets/drgo',{recursive:true});
 for(let n=40;n<=45;n++)await copyFile('assets/drgo/'+n+'.webp','dist/assets/drgo/'+n+'.webp');
@@ -74,4 +75,4 @@ await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V15: Dr. GO complete fan layout with responsive spacing; all previous refinements preserved.');
+console.log('V16: glass navbar with exact supplied CSS; all previous refinements preserved.');
