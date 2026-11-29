@@ -6,6 +6,8 @@ const refinements=await readFile('portfolio-refinements.css','utf8');
 const compact=await readFile('portfolio-v09.css','utf8');
 const aboutMotion=await readFile('about-motion.js','utf8');
 const brandPolish=await readFile('portfolio-v10.css','utf8');
+const carouselCSS=await readFile('drgo-carousel.css','utf8');
+const carouselJS=await readFile('drgo-carousel.js','utf8');
 function replaceRequired(pattern,replacement,label){
   if(!pattern.test(source))throw new Error('Missing source marker: '+label);
   source=source.replace(pattern,replacement);
@@ -39,11 +41,20 @@ replaceRequired(/<p>Mi formación en Artes Visuales[\s\S]*?<\/p>\s*<p>Me interes
  return paragraphs;
 },'profile body emphasis');
 
-replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'</style></head>', 'head');
-replaceRequired(/<\/body\s*>/i,()=>'<script>'+(js+'\n'+aboutMotion).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
-await mkdir('dist/assets',{recursive:true});
+// V11 — keep the original mockup, append the six original Dr. GO artworks.
+const drgoTitles=['Tu reporte de Footlab explicado en simple','Zona de presión plantar','Simetría izquierda / derecha','Tipo de pisada','Recomendaciones personalizadas','Agenda tu análisis'];
+const drgoCards=drgoTitles.map((title,i)=>'<button class="drgo-card" type="button" aria-label="Pieza '+(i+1)+' de 6: '+title+'"><img src="./assets/drgo/'+(40+i)+'.webp" width="1000" height="1250" alt="'+title+'" loading="lazy" decoding="async" draggable="false"></button>').join('');
+const drgoCarousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="Carrusel de piezas Dr. GO 360"><div class="drgo-deck" tabindex="0" aria-label="Arrastra o usa las flechas del teclado">'+drgoCards+'</div><div class="drgo-toolbar"><button type="button" class="drgo-arrow drgo-prev" aria-label="Pieza anterior">←</button><span class="drgo-count" aria-live="off">01 / 06</span><button type="button" class="drgo-arrow drgo-next" aria-label="Pieza siguiente">→</button><button type="button" class="drgo-expand">Ampliar ↗</button><button type="button" class="drgo-pause" aria-label="Pausar o reproducir carrusel" aria-pressed="false">Pausar</button></div><div class="drgo-progress" aria-hidden="true"></div></div>';
+replaceRequired(/(<article\b[^>]*\bid="obra-03"[^>]*>[\s\S]*?)(<\/div><div class="project-info">)/,(_,start,end)=>start+drgoCarousel+end,'Dr. GO carousel');
+replaceRequired(/<div class="section-kicker"><span>02 \/ Portafolio<\/span><span>[^<]*<\/span><\/div>/,'','portfolio kicker');
+replaceRequired(/<div class="section-kicker"><span>03 \/ Contacto<\/span><span>[^<]*<\/span><\/div>/,'','contact kicker');
+
+replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'\n'+carouselCSS+'</style></head>', 'head');
+replaceRequired(/<\/body\s*>/i,()=>'<script>'+(js+'\n'+aboutMotion+'\n'+carouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
+await mkdir('dist/assets/drgo',{recursive:true});
+for(let n=40;n<=45;n++)await copyFile('assets/drgo/'+n+'.webp','dist/assets/drgo/'+n+'.webp');
 await writeFile('dist/index.html',source);
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V10: rounded brand asterisks, profile text emphasis and rounded portrait frame; V09 preserved.');
+console.log('V11: six original Dr. GO assets and interactive tilt carousel; removed two section labels; V10 preserved.');

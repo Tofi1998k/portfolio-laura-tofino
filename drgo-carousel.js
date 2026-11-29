@@ -1,0 +1,52 @@
+/* Original implementation inspired by the supplied Animorio Travel carousel. */
+(()=>{
+ const root=document.querySelector('#obra-03 .drgo-carousel');if(!root)return;
+ const deck=root.querySelector('.drgo-deck'),cards=[...root.querySelectorAll('.drgo-card')],imgs=cards.map(c=>c.querySelector('img')),N=cards.length;
+ const count=root.querySelector('.drgo-count'),progress=root.querySelector('.drgo-progress'),pause=root.querySelector('.drgo-pause'),zoom=root.querySelector('.drgo-expand');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let pos=0,active=-1,raf=0,drag=null,auto=null,enabled=!reduced.matches,visible=false;
+ const mod=(x,n)=>((x%n)+n)%n;
+ const wrap=x=>mod(x+N/2,N)-N/2;
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const cardWidth=()=>cards[0].offsetWidth||160;
+ function render(){
+  const w=cardWidth(),idx=mod(Math.round(pos),N);
+  cards.forEach((card,i)=>{
+   const d=wrap(i-pos),a=Math.abs(d),q=Math.min(a,2.3),motion=reduced.matches?0:1;
+   const x=d*w*.82,z=-q*110*motion,rot=-clamp(d,-2.3,2.3)*24*motion;
+   card.style.transform='translate3d(calc(-50% + '+x+'px),0,'+z+'px) rotateY('+rot+'deg) scale('+(1-.055*q*motion)+')';
+   card.style.zIndex=String(100-Math.round(a*20));
+   card.style.opacity=a>2.65?'0':String(Math.max(.38,1-.17*q));
+   card.style.pointerEvents=a>2.65?'none':'auto';
+   card.style.filter='brightness('+(1-.16*q)+')';
+   const shift=clamp(d,-2,2)*5*motion;
+   imgs[i].style.transform='translateX('+shift+'%) scale('+(1+Math.abs(shift)*.023)+')';
+   card.tabIndex=i===idx?0:-1;
+   card.setAttribute('aria-current',i===idx?'true':'false');
+  });
+  if(idx!==active){active=idx;count.textContent=String(idx+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');progress.style.setProperty('--drgo-index',idx);}
+ }
+ function settle(target){
+  cancelAnimationFrame(raf);const from=pos,delta=target-from,start=performance.now();
+  if(reduced.matches){pos=target;render();return;}
+  function tick(t){const p=clamp((t-start)/680,0,1),e=1-Math.pow(1-p,3);pos=from+delta*e;render();if(p<1)raf=requestAnimationFrame(tick);else {pos=mod(target,N);render();raf=0;}}
+  raf=requestAnimationFrame(tick);
+ }
+ function stop(){clearInterval(auto);auto=null;}
+ function syncAuto(){stop();if(enabled&&visible&&!reduced.matches&&!document.hidden)auto=setInterval(()=>{if(!drag&&!raf)settle(Math.round(pos)+1);},4200);pause.textContent=enabled?'Pausar':'Reproducir';pause.setAttribute('aria-pressed',String(!enabled));}
+ function interact(){enabled=false;syncAuto();}
+ function advance(delta){interact();settle(Math.round(pos)+delta);}
+ root.querySelector('.drgo-prev').addEventListener('click',()=>advance(-1));root.querySelector('.drgo-next').addEventListener('click',()=>advance(1));
+ pause.addEventListener('click',()=>{enabled=!enabled;syncAuto();});
+ deck.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();advance(e.key==='ArrowLeft'?-1:1);}});
+ cards.forEach((card,i)=>card.addEventListener('click',e=>{if(e.detail===0){interact();settle(Math.round(pos)+wrap(i-Math.round(pos)));}}));
+ deck.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;cancelAnimationFrame(raf);raf=0;interact();drag={id:e.pointerId,x:e.clientX,y:e.clientY,pos,card:e.target.closest('.drgo-card'),horizontal:false,vertical:false};deck.setPointerCapture(e.pointerId);});
+ deck.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.horizontal&&!drag.vertical&&Math.max(Math.abs(dx),Math.abs(dy))>6){drag.horizontal=Math.abs(dx)>Math.abs(dy);drag.vertical=!drag.horizontal;}if(!drag.horizontal)return;deck.classList.add('is-dragging');pos=drag.pos-dx/(cardWidth()*.82);render();});
+ function finish(e,cancel=false){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;deck.classList.remove('is-dragging');if(deck.hasPointerCapture(e.pointerId))deck.releasePointerCapture(e.pointerId);if(!cancel&&!d.horizontal&&!d.vertical&&d.card){const i=cards.indexOf(d.card);settle(Math.round(pos)+wrap(i-Math.round(pos)));}else settle(Math.round(pos));}
+ deck.addEventListener('pointerup',e=>finish(e));deck.addEventListener('pointercancel',e=>finish(e,true));
+ zoom.addEventListener('click',()=>{interact();const dialog=document.querySelector('#lightbox'),large=document.querySelector('#lightbox-image'),caption=document.querySelector('#lightbox-caption'),im=imgs[active<0?0:active];if(!dialog||!large||!caption)return;large.src=im.src;large.alt=im.alt;caption.textContent=im.alt;dialog.addEventListener('close',()=>zoom.focus(),{once:true});dialog.showModal();});
+ if('IntersectionObserver'in window){new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncAuto();},{threshold:.4}).observe(deck);}
+ document.addEventListener('visibilitychange',syncAuto);reduced.addEventListener?.('change',()=>{enabled=!reduced.matches;render();syncAuto();});
+ if('ResizeObserver'in window)new ResizeObserver(render).observe(deck);else addEventListener('resize',render);
+ root.classList.add('drgo-ready');render();syncAuto();
+})();
