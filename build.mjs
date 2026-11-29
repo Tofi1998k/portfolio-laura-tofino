@@ -1,8 +1,11 @@
 import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
 const source=await readFile('index.html','utf8');
-const script=await readFile('curved-transition.js','utf8');
-if(!/<body\b[^>]*>/i.test(source))throw new Error('Missing opening body tag');
+const css=await readFile('stacking-projects.css','utf8');
+const js=await readFile('stacking-projects.js','utf8');
+if(!/<\/head\s*>/i.test(source)||!/<\/body\s*>/i.test(source))throw new Error('Missing HTML structure');
+const html=source.replace(/<\/head\s*>/i,()=>'<style>'+css+'</style></head>').replace(/<\/body\s*>/i,()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script></body>');
 await mkdir('dist',{recursive:true});
-await writeFile('dist/index.html',source.replace(/<body\b[^>]*>/i,tag=>tag+'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>'));
-await copyFile('curved-transition.js','dist/curved-transition.js');
-console.log('V05: inline curved-edge entrance and navigation. Original source preserved.');
+await writeFile('dist/index.html',html);
+await copyFile('stacking-projects.css','dist/stacking-projects.css');
+await copyFile('stacking-projects.js','dist/stacking-projects.js');
+console.log('V06: stacked project cards. Original particle hero preserved; curved transition removed.');
