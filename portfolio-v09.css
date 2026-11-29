@@ -1,0 +1,33 @@
+/* V09 — a quieter, more compact editorial rhythm. */
+body{font-size:14px;line-height:1.7}
+.section-shell{padding-block:clamp(44px,5.8vw,90px)}
+#presentacion{background:#eae6d7}
+#presentacion .intro-image{background:#eae6d7}
+#presentacion .intro-image img{position:absolute;top:2%;left:50%;width:auto;height:155%;max-width:none;object-fit:contain;object-position:center top;transform:translateX(-50%);will-change:auto;filter:grayscale(100%)}
+#presentacion .intro-name-group span{font-size:clamp(56px,12.7vw,198px)}
+#presentacion .intro-location{gap:clamp(12px,1.6vw,22px);padding-block:clamp(10px,1.1vw,16px);padding-right:clamp(10px,1.1vw,16px)}
+#presentacion .intro-location-copy{font-size:clamp(13px,1.35vw,21px)}
+#presentacion .intro-location-icon{width:clamp(48px,5vw,80px)}
+#presentacion .intro-role{font-size:clamp(13px,1.4vw,20px)}
+#sobre-mi .about-grid{margin-top:0;gap:clamp(28px,6vw,100px);align-items:start}
+#sobre-mi .about-art{position:sticky;top:clamp(68px,11vh,110px);align-self:start;width:100%;max-width:100%;margin:0}
+#sobre-mi .portrait-bg{min-height:0;max-height:76svh;aspect-ratio:.93}
+#sobre-mi .portrait-bg>svg{transform:rotate(var(--about-star-angle,-12deg));transform-origin:50% 50%;will-change:transform}
+#sobre-mi .freelance-sticker{bottom:7%;right:-6%;width:27%;transform-origin:50% 50%;animation:lt-freelance-spin 32s linear infinite}
+@keyframes lt-freelance-spin{from{transform:rotate(12deg)}to{transform:rotate(372deg)}}
+#sobre-mi .about-copy h1{max-width:540px;width:88%;margin-bottom:22px}
+#sobre-mi .about-copy .lead{font-size:clamp(17px,1.6vw,23px);line-height:1.52;margin-bottom:18px}
+#sobre-mi .about-copy>p:not(.lead):not(.eyebrow){font-size:clamp(13px,1.03vw,15px)}
+#sobre-mi .about-meta{margin-top:20px;padding-top:15px;gap:12px}
+#creaciones .work-heading{display:block;margin:clamp(30px,4.6vw,65px) 0 26px}
+#creaciones .work-heading h2{width:100%;max-width:560px}
+#creaciones .work-heading .title-second{margin-top:3px}
+#creaciones .project-list>.project{padding:clamp(22px,3.4vw,54px);gap:clamp(22px,3.2vw,52px)}
+#creaciones .project .project-info h3{font-size:clamp(22px,2.25vw,36px);line-height:1.16;margin-bottom:8px}
+#creaciones .project .project-description{font-size:clamp(13px,.96vw,15px);line-height:1.68}
+.contact-main{margin:clamp(32px,5vw,72px) 0 30px}
+.contact-main h2{max-width:670px;margin-bottom:24px}
+@media(min-width:801px){#sobre-mi .about-grid{min-height:108svh;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr)}#sobre-mi .about-copy{padding:clamp(20px,4vh,48px) 0 8vh}#sobre-mi .portrait-bg{width:min(100%,70.68svh)}#sobre-mi .about-art{max-width:min(100%,70.68svh)}}
+@media(max-width:800px){#sobre-mi .about-art{position:relative;top:auto;width:90%;max-width:400px;margin:0 auto}#sobre-mi .about-grid{min-height:0}#sobre-mi .about-copy h1{max-width:400px}#creaciones .work-heading h2{max-width:420px}#creaciones .project .project-info h3{font-size:clamp(21px,5.5vw,29px)}}
+@media(max-width:760px){#presentacion .intro-image img{height:135%;top:4%}#presentacion .intro-name-group span{font-size:clamp(48px,13vw,85px)}#presentacion .intro-location-copy{font-size:13px}#presentacion .intro-location-icon{width:46px}}
+@media(prefers-reduced-motion:reduce){#sobre-mi .portrait-bg>svg{transform:rotate(-12deg);will-change:auto}#sobre-mi .freelance-sticker{animation:none!important;transform:rotate(12deg)}#sobre-mi .about-art{position:relative;top:auto}}
