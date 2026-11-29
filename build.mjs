@@ -67,7 +67,12 @@ const oldPlay=/<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10
 if(!oldPause.test(source)||!oldPlay.test(source))throw Error('Missing original ambient-motion icons');
 source=source.replace(oldPause,()=>icons.pause).replace(oldPlay,()=>icons.play);
 
-replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'\n'+carouselCSS+'\n'+iconCSS+'\n'+navbarCSS+'\n'+loaderCSS+'</style></head>', 'head');
+// V18: link the existing experience names without altering the visible copy.
+const companyLink=(name,url)=>'<a class="experience-link" href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+'</a>';
+replaceRequired(/(ZIRA)(\s*·\s*)(Clínica de Occidente)(\s*·\s*)(Mimusa)/,(_,zira,sep1,clinica,sep2,mimusa)=>companyLink(zira,'https://zira.agency/')+sep1+companyLink(clinica,'https://clinicadeoccidente.com.co/')+sep2+companyLink(mimusa,'https://www.mimusa.io/'),'experience company links');
+const experienceCSS='#sobre-mi .experience-link{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none}#sobre-mi .experience-link:hover,#sobre-mi .experience-link:focus-visible{text-decoration:underline;text-underline-offset:.2em}';
+
+replaceRequired(/<\/head\s*>/i,()=>'<style>'+css+'\n'+refinements+'\n'+compact+'\n'+brandPolish+'\n'+carouselCSS+'\n'+iconCSS+'\n'+navbarCSS+'\n'+loaderCSS+'\n'+experienceCSS+'</style></head>', 'head');
 const loaderBars=Array.from({length:7},()=>'<div class="lt-step-bar" aria-hidden="true"><div class="lt-step-band"></div><div class="lt-step-band"></div><div class="lt-step-band"></div></div>').join('');
 const wheel='<div class="lt-step-digit"><div class="lt-step-wheel">'+[0,1,2,3,4,5,6,7,8,9,0].map(d=>'<span>'+d+'</span>').join('')+'</div></div>';
 const loaderMarkup='<div id="lt-step-loader" role="progressbar" aria-label="Cargando portafolio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+loaderBars+'<div class="lt-step-counter" aria-hidden="true"><span class="lt-step-label">Cargando</span><div class="lt-step-digits">'+wheel.repeat(3)+'</div></div></div>';
@@ -82,4 +87,4 @@ await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V17: branded Step Curtain Preloader before original particle hero; V16 preserved.');
+console.log('V18: link the three existing experience company names; preserve all previous refinements.');
