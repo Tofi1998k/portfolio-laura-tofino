@@ -18,10 +18,17 @@ const motionPreference=await readFile('motion-preference.js','utf8');
 const carouselJS=await readFile('drgo-carousel.js','utf8');
 const portfolioCarouselCSS=await readFile('portfolio-gallery-carousel.css','utf8');
 const portfolioCarouselJS=await readFile('portfolio-gallery-carousel.js','utf8');
+const navbarMenuCSS=await readFile('navbar-menu.css','utf8');
+const navbarMenuJS=await readFile('navbar-menu.js','utf8');
 function replaceRequired(pattern,replacement,label){
   if(!pattern.test(source))throw new Error('Missing source marker: '+label);
   source=source.replace(pattern,replacement);
 }
+
+const responsiveNav='<header class="site-nav" id="site-nav"><button class="nav-toggle" type="button" aria-label="Abrir menú" aria-controls="primary-navigation" aria-expanded="false"><span></span><span></span><span></span></button><nav id="primary-navigation" aria-label="Navegación principal"><a href="#sobre-mi">Sobre mí</a><a href="#creaciones">Proyectos</a><a href="#contacto">Contacto '+icons['arrow-up-right']+'</a></nav></header>';
+replaceRequired(/<header class="site-nav" id="site-nav">[\s\S]*?<\/header>/,responsiveNav,'compact responsive navigation');
+
+
 const location='<div class="intro-location" aria-label="Ubicada en Cali, Colombia"><div class="intro-location-copy"><span>Ubicada en</span><span>Cali, Colombia</span></div><div class="intro-location-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="23"/><ellipse cx="32" cy="32" rx="11" ry="23"/><path d="M9 32h46M13 20c10 5 28 5 38 0M13 44c10-5 28-5 38 0"/></g></svg></div></div>';
 replaceRequired(/(<div class="intro-top">)\s*<span>Cali, Colombia<\/span>/, '$1<span class="intro-old-location" aria-hidden="true">Cali, Colombia</span>', 'original location');
 replaceRequired(/(<div class="intro-role">)/, location+'$1', 'portrait location');
@@ -34,7 +41,7 @@ replaceRequired(/<div class="intro-image"><img[^>]*><\/div>/,()=>'<div class="in
 const coverCSS='#presentacion .intro-image{isolation:isolate}#presentacion .intro-image img{mix-blend-mode:multiply;height:130%}@media(max-width:800px){#presentacion .intro-image img{height:86%;top:14%;max-width:100%;object-position:center bottom}}';
 replaceRequired(/<div class="intro-top">[\s\S]*?<\/div>/,'','redundant intro header');
 // V21: replace only the biography portrait with its separate asset.
-replaceRequired(/<img class="portrait"[^>]*>/,()=>'<img class="portrait" src="./assets/biografia-v21.webp" alt="Retrato de Laura Tofiño en blanco y negro, con gafas y gorra" width="960" height="1225" loading="lazy" decoding="async">','new biography portrait');
+replaceRequired(/<img class="portrait"[^>]*>/,()=>'<img class="portrait" src="./assets/biografia-v22.webp" alt="Retrato de Laura Tofiño en blanco y negro, con gafas y gorra" width="960" height="1225" loading="lazy" decoding="async">','new biography portrait');
 const biographyCSS='#sobre-mi .portrait-bg .portrait{width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom}';
 
 replaceRequired(/<div class="section-kicker"><span>01 \/ Perfil<\/span><span>[^<]*<\/span><\/div>/,'','profile heading');
@@ -47,7 +54,10 @@ const sharpStar=/<path fill="currentColor" d="M50 0 58 35 82 9 89 20 67 44 100 4
 const starCount=[...source.matchAll(sharpStar)].length;
 if(starCount!==2)throw new Error('Unexpected number of original decorative stars: '+starCount);
 source=source.replace(sharpStar,()=>brandStar);
-replaceRequired(/(<a class="wordmark"[^>]*>LT)<span>\*<\/span>/,(_,prefix)=>prefix+'<span class="wordmark-asterisk" aria-hidden="true"><svg viewBox="0 0 100 100">'+brandStar+'</svg></span>','navigation asterisk');
+const footerLogo='<div class="footer-star"><img class="footer-logo" src="./assets/laura-logo-white.svg" alt="Logotipo de Laura Tofiño" loading="lazy" decoding="async"></div>';
+replaceRequired(/<div class="footer-star">[\s\S]*?<\/div>/,footerLogo,'footer brand mark');
+
+// V25: the navigation wordmark is intentionally removed from the new centered menu.
 const emphasis=['Artes Visuales y Artes Plásticas','procesos analógicos y digitales','sensibilidad artística','pensamiento gráfico','diseño editorial','comunicación publicitaria','la composición, el color, la tipografía y la imagen','la experimentación','cuidado por los detalles','coherencia visual'];
 replaceRequired(/<p>Mi formación en Artes Visuales[\s\S]*?<\/p>\s*<p>Me interesa explorar[\s\S]*?<\/p>/,paragraphs=>{
  for(const phrase of emphasis){if(!paragraphs.includes(phrase))throw new Error('Missing profile emphasis: '+phrase);paragraphs=paragraphs.replace(phrase,'<strong>'+phrase+'</strong>');}
@@ -57,7 +67,7 @@ replaceRequired(/<p>Mi formación en Artes Visuales[\s\S]*?<\/p>\s*<p>Me interes
 // V12 — replace the original mockup with the six-piece interactive carousel.
 const drgoTitles=['Tu reporte de Footlab explicado en simple','Zona de presión plantar','Simetría izquierda / derecha','Tipo de pisada','Recomendaciones personalizadas','Agenda tu análisis'];
 const drgoCards=drgoTitles.map((title,i)=>'<button class="drgo-card" type="button" aria-label="Pieza '+(i+1)+' de 6: '+title+'"><img src="./assets/drgo/'+(40+i)+'.webp" width="1000" height="1250" alt="'+title+'" loading="lazy" decoding="async" draggable="false"></button>').join('');
-const drgoCarousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="Carrusel de piezas Dr. GO 360"><div class="drgo-deck" tabindex="0" aria-label="Desliza para explorar las imágenes">'+drgoCards+'</div><div class="drgo-toolbar"><button type="button" class="drgo-expand">Ampliar ↗</button></div></div>';
+const drgoCarousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="Carrusel de piezas Dr. GO 360"><div class="drgo-deck" tabindex="0" aria-label="Desliza para explorar las imágenes">'+drgoCards+'</div><div class="drgo-toolbar"><button type="button" class="drgo-expand">Ampliar '+icons['arrow-up-right']+'</button></div></div>';
 replaceRequired(/(<article\b[^>]*\bid="obra-03"[^>]*>\s*<div class="project-gallery[^"]*">)\s*<button\b[^>]*class="visual"[^>]*>[\s\S]*?<\/button>\s*(<\/div><div class="project-info">)/,(_,start,end)=>start+drgoCarousel+end,'Dr. GO carousel replaces original mockup');
 replaceRequired(/<div class="section-kicker"><span>02 \/ Portafolio<\/span><span>[^<]*<\/span><\/div>/,'','portfolio kicker');
 replaceRequired(/<div class="section-kicker"><span>03 \/ Contacto<\/span><span>[^<]*<\/span><\/div>/,'','contact kicker');
@@ -69,6 +79,9 @@ const glyphs={'←':'arrow-left','→':'arrow-right','↑':'arrow-up','↓':'arr
 source=source.replace(/>((?:Contacto|Explorar mi trabajo|Ampliar|Instagram|LinkedIn|WhatsApp|Volver arriba|Anterior|Siguiente)?[ \t]*)([←→↑↓↗↘×])(?=<)/g,(_,label,glyph)=>'>'+label+icons[glyphs[glyph]]);
 replaceRequired(/(<div class="intro-location-icon"[^>]*>)<svg[\s\S]*?<\/svg>/,(_,prefix)=>prefix+icons.globe,'Lucide location globe');
 replaceRequired(/(<span class="scroll-note"[^>]*>)/,(_,prefix)=>prefix+icons['arrow-down'],'Lucide scroll indicator');
+const legacyScrollArrow=/\.scroll-note::before\s*\{[^}]*content\s*:\s*['"]↓['"][^}]*\}/g;
+source=source.replace(legacyScrollArrow,'.scroll-note::before{content:none}');
+
 source=source.replace('>← Anterior<','>'+icons['arrow-left']+' Anterior<');
 const oldPause=/<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zm5 0h3v12H9z"\/><\/svg>/g;
 const oldPlay=/<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"\/><\/svg>/g;
@@ -101,7 +114,7 @@ replaceRequired(/function changed\(\)\{init\(\)\}/,"function changed(){init()}wi
 replaceRequired(/maxPixelRatio:1\.8/,"maxPixelRatio:matchMedia('(max-width:800px)').matches?1.35:1.8",'mobile book resolution');
 source=motionCalls(source);
 source=source.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,tag=>motionCSS(tag));
-let allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,portfolioCarouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS,biographyCSS,coverCSS].join('\n'));
+let allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,portfolioCarouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS,biographyCSS,coverCSS,navbarMenuCSS].join('\n'));
 
 // V23 — convert the existing three-image sports and illustration galleries into compact interactive carousels.
 function makePortfolioCarousel(articleId,label,expectedCount){
@@ -114,7 +127,7 @@ function makePortfolioCarousel(articleId,label,expectedCount){
  if(!gallery)throw new Error('Missing triptych gallery in '+articleId);
  const cards=[...gallery[1].matchAll(/<button\b[^>]*class="visual"[^>]*>[\s\S]*?<\/button>/g)].map(m=>{const card=m[0].replace('class="visual"','class="drgo-card"');const image=card.match(/<img\b([^>]*)>/);const width=Number(image?.[1].match(/\bwidth="(\d+)"/)?.[1]);const height=Number(image?.[1].match(/\bheight="(\d+)"/)?.[1]);if(!width||!height)throw new Error('Missing intrinsic image dimensions in '+articleId);return card.replace(/<button\b([^>]*)>/,(_,attrs)=>'<button'+attrs+' style="--slide-ratio:'+width+' / '+height+'">').replace(/<img([^>]*)>/,'<img$1 draggable="false">');});
  if(cards.length!==expectedCount)throw new Error('Expected '+expectedCount+' original images in '+articleId+', found '+cards.length);
- const carousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="'+label+'"><div class="drgo-deck" tabindex="0" aria-label="Desliza para explorar las imágenes">'+cards.join('')+'</div><div class="drgo-toolbar"><button type="button" class="drgo-expand">Ampliar ↗</button></div></div>';
+ const carousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="'+label+'"><div class="drgo-deck" tabindex="0" aria-label="Desliza para explorar las imágenes">'+cards.join('')+'</div><div class="drgo-toolbar"><button type="button" class="drgo-expand">Ampliar '+icons['arrow-up-right']+'</button></div></div>';
  const replaced=article.replace(gallery[0],'<div class="project-gallery portfolio-carousel-gallery">'+carousel+'</div><div class="project-info">');
  source=source.slice(0,start)+replaced+source.slice(end);
 }
@@ -150,13 +163,20 @@ const wheel='<div class="lt-step-digit"><div class="lt-step-wheel">'+[0,1,2,3,4,
 const loaderMarkup='<div id="lt-step-loader" role="progressbar" aria-label="Cargando portafolio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+loaderBars+'<div class="lt-step-counter" aria-hidden="true"><span class="lt-step-label">Cargando</span><div class="lt-step-digits">'+wheel.repeat(3)+'</div></div></div>';
 replaceRequired(/<body\b[^>]*>/i,tag=>tag+loaderMarkup+'<script>'+motionCalls(loaderJS).replace(/<\/script/gi,'<\\/script')+'</script>','early branded loader');
 
-replaceRequired(/<\/body\s*>/i,()=>'<script>'+motionCalls(js+'\n'+aboutMotion+'\n'+carouselJS+'\n'+portfolioCarouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
+replaceRequired(/<\/body\s*>/i,()=>'<script>'+motionCalls(js+'\n'+aboutMotion+'\n'+carouselJS+'\n'+portfolioCarouselJS+'\n'+navbarMenuJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets/drgo',{recursive:true});
 await copyFile('assets/favicon/favicon-16x16.png','dist/favicon-16x16.png');
 await copyFile('assets/favicon/favicon-32x32.png','dist/favicon-32x32.png');
 await copyFile('assets/favicon/apple-touch-icon.png','dist/apple-touch-icon.png');
 for(let n=40;n<=45;n++)await copyFile('assets/drgo/'+n+'.webp','dist/assets/drgo/'+n+'.webp');
-await copyFile('assets/biografia-v21.webp','dist/assets/biografia-v21.webp');
+const biographyBase64 = [
+  await readFile('assets/biografia-v22.part-01.b64','utf8'),
+  await readFile('assets/biografia-v22.part-02.b64','utf8'),
+  await readFile('assets/biografia-v22.part-03.b64','utf8'),
+  await readFile('assets/biografia-v22.part-04a.b64','utf8'),
+  await readFile('assets/biografia-v22.part-04b.b64','utf8')
+].join('');
+await writeFile('dist/assets/biografia-v22.webp', Buffer.from(biographyBase64, 'base64'));
 const handsParts = await Promise.all(
   Array.from({ length: 5 }, (_, index) =>
     readFile(`assets/manos-entrelazadas/part-${String(index + 1).padStart(2, '0')}.b64`, 'utf8')
@@ -166,6 +186,7 @@ const handsBase64 = handsParts.join('');
 if (handsBase64.length !== 19904) throw new Error('La imagen de manos está incompleta');
 await writeFile('dist/assets/manos-entrelazadas.webp', Buffer.from(handsBase64, 'base64'));
 await copyFile('assets/portada-v21.webp','dist/assets/portada-v21.webp');
+await copyFile('assets/laura-logo-white.svg','dist/assets/laura-logo-white.svg');
 source = await externalizeMedia(await addCreativeLab(source));
 await writeFile('dist/index.html',source);
 await mkdir('dist/licenses',{recursive:true});
