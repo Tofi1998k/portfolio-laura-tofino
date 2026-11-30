@@ -282,3 +282,13 @@ html[data-lt-motion="reduced"] [data-lab-progress]::after { transform: none; }
 .lab-manifesto {
   padding-top: clamp(28px, 3vw, 48px);
 }
+
+/* V26 — subtle breathing room between the final project card and the creative manifesto. */
+#mirada {
+  margin-top: 14px;
+}
+@media (max-width: 800px) {
+  #mirada {
+    margin-top: 10px;
+  }
+}
