@@ -143,4 +143,4 @@ await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V22: exact custom logo silhouette as habano browser favicon across desktop and mobile.');
+console.log('V23: centered project copy and compact interactive carousels for sports and illustration galleries.');
