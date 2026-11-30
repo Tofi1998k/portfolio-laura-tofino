@@ -292,3 +292,54 @@ html[data-lt-motion="reduced"] [data-lab-progress]::after { transform: none; }
     margin-top: 10px;
   }
 }
+
+/* V27 — footer alignment and Laura's white brand mark. */
+#contacto .contact-main,
+#contacto .contact-links,
+#contacto .footer-bottom {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  text-align: left;
+}
+#contacto .contact-links {
+  justify-content: flex-start;
+  align-items: center;
+}
+#contacto .footer-bottom {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 24px;
+}
+#contacto .footer-star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  width: min(100%, 180px);
+  aspect-ratio: 1;
+}
+#contacto .footer-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+@media (max-width: 800px) {
+  #contacto .contact-main {
+    grid-template-columns: minmax(0, 1fr) minmax(76px, .22fr);
+    align-items: center;
+    gap: 12px;
+  }
+  #contacto .footer-star {
+    width: min(100%, 104px);
+  }
+  #contacto .contact-links {
+    gap: 17px;
+  }
+  #contacto .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
