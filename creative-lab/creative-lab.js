@@ -1,12 +1,21 @@
 const manifesto = document.querySelector('.lab-manifesto');
 const rails = [...document.querySelectorAll('[data-lab-progress]')];
 const visible = new Set();
+const nav = document.getElementById('site-nav');
+const darkSections = new Set();
 const reduced = () => window.ltMotion.matches;
 let frame = 0;
 
 function renderProgress() {
   frame = 0;
-  if (reduced() || document.hidden) return;
+  if (document.hidden) return;
+  const navBottom = nav.getBoundingClientRect().bottom;
+  const onDark = [...darkSections].some((section) => {
+    const bounds = section.getBoundingClientRect();
+    return bounds.top < navBottom && bounds.bottom > navBottom;
+  });
+  nav.classList.toggle('lab-nav-on-dark', onDark);
+  if (reduced()) return;
   const viewport = window.innerHeight;
   const measures = [...visible].map((rail) => [rail, rail.getBoundingClientRect()]);
   for (const [rail, bounds] of measures) {
@@ -15,7 +24,7 @@ function renderProgress() {
   }
 }
 function schedule() {
-  if (!frame && visible.size && !reduced()) frame = requestAnimationFrame(renderProgress);
+  if (!frame && (darkSections.size || (!reduced() && visible.size))) frame = requestAnimationFrame(renderProgress);
 }
 if ('IntersectionObserver' in window) {
   const once = new IntersectionObserver((entries) => {
@@ -41,6 +50,15 @@ if ('IntersectionObserver' in window) {
     schedule();
   });
   rails.forEach((rail) => railObserver.observe(rail));
+  const navObserver = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) darkSections.add(target);
+      else darkSections.delete(target);
+    }
+    if (darkSections.size) schedule();
+    else nav.classList.remove('lab-nav-on-dark');
+  }, { rootMargin: '100px 0px' });
+  document.querySelectorAll('.lab-manifesto, .lab-career').forEach((section) => navObserver.observe(section));
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule, { passive: true });
   document.addEventListener('visibilitychange', schedule);
