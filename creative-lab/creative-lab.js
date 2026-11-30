@@ -1,0 +1,55 @@
+const manifesto = document.querySelector('.lab-manifesto');
+const rails = [...document.querySelectorAll('[data-lab-progress]')];
+const visible = new Set();
+const reduced = () => window.ltMotion.matches;
+let frame = 0;
+
+function renderProgress() {
+  frame = 0;
+  if (reduced() || document.hidden) return;
+  const viewport = window.innerHeight;
+  const measures = [...visible].map((rail) => [rail, rail.getBoundingClientRect()]);
+  for (const [rail, bounds] of measures) {
+    const progress = (viewport * .83 - bounds.top) / (bounds.height + viewport * .12);
+    rail.style.setProperty('--lab-progress', Math.max(0, Math.min(1, progress)).toFixed(3));
+  }
+}
+function schedule() {
+  if (!frame && visible.size && !reduced()) frame = requestAnimationFrame(renderProgress);
+}
+if ('IntersectionObserver' in window) {
+  const once = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add(target === manifesto ? 'lab-in-view' : 'lab-arrived');
+      once.unobserve(target);
+    }
+  }, { threshold: .08 });
+  if (!reduced()) {
+    manifesto.classList.add('lab-motion-armed');
+    once.observe(manifesto);
+    document.querySelectorAll('.lab-timeline li, .lab-steps li').forEach((item) => {
+      item.classList.add('lab-waypoint');
+      once.observe(item);
+    });
+  }
+  const railObserver = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) visible.add(target);
+      else visible.delete(target);
+    }
+    schedule();
+  });
+  rails.forEach((rail) => railObserver.observe(rail));
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule, { passive: true });
+  document.addEventListener('visibilitychange', schedule);
+  window.ltMotion.addEventListener('change', schedule);
+}
+
+document.querySelectorAll('[data-lab-project]').forEach((link) => {
+  link.addEventListener('click', () => {
+    const all = document.querySelector('#creaciones [data-filter="all"]');
+    if (all?.getAttribute('aria-pressed') === 'false') all.click();
+  });
+});
