@@ -145,3 +145,11 @@ html[data-lt-motion="reduced"] [data-lab-progress]::after { transform: none; }
   #site-nav nav { gap: clamp(5px, 2vw, 10px); }
   #site-nav nav a { font-size: clamp(.63rem, 2.7vw, .74rem); }
 }
+
+/* Keep the existing glass affordance legible over the two new saturated chapters. */
+#site-nav.lab-nav-on-dark { background: rgb(247 245 239 / 86%); }
+
+.lab-practice__detail a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; scroll-margin-block: 92px; }
+@media (max-width: 700px) {
+  .lab-practice__detail a { display: flex; width: max-content; margin-inline-start: auto; }
+}
