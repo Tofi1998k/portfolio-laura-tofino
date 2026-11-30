@@ -18,10 +18,16 @@ const motionPreference=await readFile('motion-preference.js','utf8');
 const carouselJS=await readFile('drgo-carousel.js','utf8');
 const portfolioCarouselCSS=await readFile('portfolio-gallery-carousel.css','utf8');
 const portfolioCarouselJS=await readFile('portfolio-gallery-carousel.js','utf8');
+const navbarMenuCSS=await readFile('navbar-menu.css','utf8');
+const navbarMenuJS=await readFile('navbar-menu.js','utf8');
 function replaceRequired(pattern,replacement,label){
   if(!pattern.test(source))throw new Error('Missing source marker: '+label);
   source=source.replace(pattern,replacement);
 }
+
+const responsiveNav='<header class="site-nav" id="site-nav"><button class="nav-toggle" type="button" aria-label="Abrir menú" aria-controls="primary-navigation" aria-expanded="false"><span></span><span></span><span></span></button><nav id="primary-navigation" aria-label="Navegación principal"><a href="#sobre-mi">Sobre mí</a><a href="#creaciones">Proyectos</a><a href="#contacto">Contacto '+icons['arrow-up-right']+'</a></nav></header>';
+replaceRequired(/<header class="site-nav" id="site-nav">[\s\S]*?<\/header>/,responsiveNav,'compact responsive navigation');
+
 const location='<div class="intro-location" aria-label="Ubicada en Cali, Colombia"><div class="intro-location-copy"><span>Ubicada en</span><span>Cali, Colombia</span></div><div class="intro-location-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="23"/><ellipse cx="32" cy="32" rx="11" ry="23"/><path d="M9 32h46M13 20c10 5 28 5 38 0M13 44c10-5 28-5 38 0"/></g></svg></div></div>';
 replaceRequired(/(<div class="intro-top">)\s*<span>Cali, Colombia<\/span>/, '$1<span class="intro-old-location" aria-hidden="true">Cali, Colombia</span>', 'original location');
 replaceRequired(/(<div class="intro-role">)/, location+'$1', 'portrait location');
@@ -101,7 +107,7 @@ replaceRequired(/function changed\(\)\{init\(\)\}/,"function changed(){init()}wi
 replaceRequired(/maxPixelRatio:1\.8/,"maxPixelRatio:matchMedia('(max-width:800px)').matches?1.35:1.8",'mobile book resolution');
 source=motionCalls(source);
 source=source.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,tag=>motionCSS(tag));
-let allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,portfolioCarouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS,biographyCSS,coverCSS].join('\n'));
+let allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,portfolioCarouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS,biographyCSS,coverCSS,navbarMenuCSS].join('\n'));
 
 // V23 — convert the existing three-image sports and illustration galleries into compact interactive carousels.
 function makePortfolioCarousel(articleId,label,expectedCount){
@@ -150,7 +156,7 @@ const wheel='<div class="lt-step-digit"><div class="lt-step-wheel">'+[0,1,2,3,4,
 const loaderMarkup='<div id="lt-step-loader" role="progressbar" aria-label="Cargando portafolio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+loaderBars+'<div class="lt-step-counter" aria-hidden="true"><span class="lt-step-label">Cargando</span><div class="lt-step-digits">'+wheel.repeat(3)+'</div></div></div>';
 replaceRequired(/<body\b[^>]*>/i,tag=>tag+loaderMarkup+'<script>'+motionCalls(loaderJS).replace(/<\/script/gi,'<\\/script')+'</script>','early branded loader');
 
-replaceRequired(/<\/body\s*>/i,()=>'<script>'+motionCalls(js+'\n'+aboutMotion+'\n'+carouselJS+'\n'+portfolioCarouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
+replaceRequired(/<\/body\s*>/i,()=>'<script>'+motionCalls(js+'\n'+aboutMotion+'\n'+carouselJS+'\n'+portfolioCarouselJS+'\\n'+navbarMenuJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets/drgo',{recursive:true});
 await copyFile('assets/favicon/favicon-16x16.png','dist/favicon-16x16.png');
 await copyFile('assets/favicon/favicon-32x32.png','dist/favicon-32x32.png');
