@@ -67,7 +67,7 @@ replaceRequired(/<p>Mi formación en Artes Visuales[\s\S]*?<\/p>\s*<p>Me interes
 // V12 — replace the original mockup with the six-piece interactive carousel.
 const drgoTitles=['Tu reporte de Footlab explicado en simple','Zona de presión plantar','Simetría izquierda / derecha','Tipo de pisada','Recomendaciones personalizadas','Agenda tu análisis'];
 const drgoCards=drgoTitles.map((title,i)=>'<button class="drgo-card" type="button" aria-label="Pieza '+(i+1)+' de 6: '+title+'"><img src="./assets/drgo/'+(40+i)+'.webp" width="1000" height="1250" alt="'+title+'" loading="lazy" decoding="async" draggable="false"></button>').join('');
-const drgoCarousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="Carrusel de piezas Dr. GO 360"><div class="drgo-deck" tabindex="0" aria-label="Desliza para explorar las imágenes">'+drgoCards+'</div><div class="drgo-toolbar"><button type="button" class="drgo-expand">Ampliar ↗</button></div></div>';
+const drgoCarousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="Carrusel de piezas Dr. GO 360"><div class="drgo-deck" tabindex="0" aria-label="Desliza para explorar las imágenes">'+drgoCards+'</div><div class="drgo-toolbar"><button type="button" class="drgo-expand">Ampliar '+icons['arrow-up-right']+'</button></div></div>';
 replaceRequired(/(<article\b[^>]*\bid="obra-03"[^>]*>\s*<div class="project-gallery[^"]*">)\s*<button\b[^>]*class="visual"[^>]*>[\s\S]*?<\/button>\s*(<\/div><div class="project-info">)/,(_,start,end)=>start+drgoCarousel+end,'Dr. GO carousel replaces original mockup');
 replaceRequired(/<div class="section-kicker"><span>02 \/ Portafolio<\/span><span>[^<]*<\/span><\/div>/,'','portfolio kicker');
 replaceRequired(/<div class="section-kicker"><span>03 \/ Contacto<\/span><span>[^<]*<\/span><\/div>/,'','contact kicker');
@@ -79,6 +79,9 @@ const glyphs={'←':'arrow-left','→':'arrow-right','↑':'arrow-up','↓':'arr
 source=source.replace(/>((?:Contacto|Explorar mi trabajo|Ampliar|Instagram|LinkedIn|WhatsApp|Volver arriba|Anterior|Siguiente)?[ \t]*)([←→↑↓↗↘×])(?=<)/g,(_,label,glyph)=>'>'+label+icons[glyphs[glyph]]);
 replaceRequired(/(<div class="intro-location-icon"[^>]*>)<svg[\s\S]*?<\/svg>/,(_,prefix)=>prefix+icons.globe,'Lucide location globe');
 replaceRequired(/(<span class="scroll-note"[^>]*>)/,(_,prefix)=>prefix+icons['arrow-down'],'Lucide scroll indicator');
+const legacyScrollArrow=/\\.scroll-note::before\\s*\\{[^}]*content\\s*:\\s*['"]↓['"][^}]*\\}/g;
+source=source.replace(legacyScrollArrow,'.scroll-note::before{content:none}');
+
 source=source.replace('>← Anterior<','>'+icons['arrow-left']+' Anterior<');
 const oldPause=/<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zm5 0h3v12H9z"\/><\/svg>/g;
 const oldPlay=/<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"\/><\/svg>/g;
@@ -124,7 +127,7 @@ function makePortfolioCarousel(articleId,label,expectedCount){
  if(!gallery)throw new Error('Missing triptych gallery in '+articleId);
  const cards=[...gallery[1].matchAll(/<button\b[^>]*class="visual"[^>]*>[\s\S]*?<\/button>/g)].map(m=>{const card=m[0].replace('class="visual"','class="drgo-card"');const image=card.match(/<img\b([^>]*)>/);const width=Number(image?.[1].match(/\bwidth="(\d+)"/)?.[1]);const height=Number(image?.[1].match(/\bheight="(\d+)"/)?.[1]);if(!width||!height)throw new Error('Missing intrinsic image dimensions in '+articleId);return card.replace(/<button\b([^>]*)>/,(_,attrs)=>'<button'+attrs+' style="--slide-ratio:'+width+' / '+height+'">').replace(/<img([^>]*)>/,'<img$1 draggable="false">');});
  if(cards.length!==expectedCount)throw new Error('Expected '+expectedCount+' original images in '+articleId+', found '+cards.length);
- const carousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="'+label+'"><div class="drgo-deck" tabindex="0" aria-label="Desliza para explorar las imágenes">'+cards.join('')+'</div><div class="drgo-toolbar"><button type="button" class="drgo-expand">Ampliar ↗</button></div></div>';
+ const carousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="'+label+'"><div class="drgo-deck" tabindex="0" aria-label="Desliza para explorar las imágenes">'+cards.join('')+'</div><div class="drgo-toolbar"><button type="button" class="drgo-expand">Ampliar '+icons['arrow-up-right']+'</button></div></div>';
  const replaced=article.replace(gallery[0],'<div class="project-gallery portfolio-carousel-gallery">'+carousel+'</div><div class="project-info">');
  source=source.slice(0,start)+replaced+source.slice(end);
 }
