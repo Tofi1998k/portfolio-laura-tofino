@@ -79,7 +79,7 @@ const glyphs={'←':'arrow-left','→':'arrow-right','↑':'arrow-up','↓':'arr
 source=source.replace(/>((?:Contacto|Explorar mi trabajo|Ampliar|Instagram|LinkedIn|WhatsApp|Volver arriba|Anterior|Siguiente)?[ \t]*)([←→↑↓↗↘×])(?=<)/g,(_,label,glyph)=>'>'+label+icons[glyphs[glyph]]);
 replaceRequired(/(<div class="intro-location-icon"[^>]*>)<svg[\s\S]*?<\/svg>/,(_,prefix)=>prefix+icons.globe,'Lucide location globe');
 replaceRequired(/(<span class="scroll-note"[^>]*>)/,(_,prefix)=>prefix+icons['arrow-down'],'Lucide scroll indicator');
-const legacyScrollArrow=/\\.scroll-note::before\\s*\\{[^}]*content\\s*:\\s*['"]↓['"][^}]*\\}/g;
+const legacyScrollArrow=/\.scroll-note::before\s*\{[^}]*content\s*:\s*['"]↓['"][^}]*\}/g;
 source=source.replace(legacyScrollArrow,'.scroll-note::before{content:none}');
 
 source=source.replace('>← Anterior<','>'+icons['arrow-left']+' Anterior<');
