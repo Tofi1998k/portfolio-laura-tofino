@@ -28,7 +28,7 @@
 :is(#obra-08,#obra-09) .drgo-card::after{box-shadow:inset 0 0 0 1px #a2312820}
 :is(#obra-08,#obra-09) .drgo-toolbar{color:inherit}
 :is(#obra-08,#obra-09) .drgo-toolbar button{border-color:currentColor}
-:is(#obra-08,#obra-09) .drgo-progress::before{width:33.3333%}
+:is(#obra-08,#obra-09) .drgo-progress::before{width:var(--drgo-step,33.3333%)}
 @container(max-width:420px){
  :is(#obra-08,#obra-09) .drgo-deck{height:clamp(230px,76cqw,310px);max-height:310px}
  :is(#obra-08,#obra-09) .drgo-card{width:52cqw;top:14px}
