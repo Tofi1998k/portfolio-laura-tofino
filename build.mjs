@@ -56,7 +56,7 @@ replaceRequired(/<p>Mi formación en Artes Visuales[\s\S]*?<\/p>\s*<p>Me interes
 // V12 — replace the original mockup with the six-piece interactive carousel.
 const drgoTitles=['Tu reporte de Footlab explicado en simple','Zona de presión plantar','Simetría izquierda / derecha','Tipo de pisada','Recomendaciones personalizadas','Agenda tu análisis'];
 const drgoCards=drgoTitles.map((title,i)=>'<button class="drgo-card" type="button" aria-label="Pieza '+(i+1)+' de 6: '+title+'"><img src="./assets/drgo/'+(40+i)+'.webp" width="1000" height="1250" alt="'+title+'" loading="lazy" decoding="async" draggable="false"></button>').join('');
-const drgoCarousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="Carrusel de piezas Dr. GO 360"><div class="drgo-deck" tabindex="0" aria-label="Arrastra o usa las flechas del teclado">'+drgoCards+'</div><div class="drgo-toolbar"><button type="button" class="drgo-arrow drgo-prev" aria-label="Pieza anterior">←</button><span class="drgo-count" aria-live="off">01 / 06</span><button type="button" class="drgo-arrow drgo-next" aria-label="Pieza siguiente">→</button><button type="button" class="drgo-expand">Ampliar ↗</button><button type="button" class="drgo-pause" aria-label="Pausar o reproducir carrusel" aria-pressed="false">Pausar</button></div><div class="drgo-progress" aria-hidden="true"></div></div>';
+const drgoCarousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="Carrusel de piezas Dr. GO 360"><div class="drgo-deck" tabindex="0" aria-label="Desliza para explorar las imágenes">'+drgoCards+'</div><div class="drgo-toolbar"><button type="button" class="drgo-expand">Ampliar ↗</button></div></div>';
 replaceRequired(/(<article\b[^>]*\bid="obra-03"[^>]*>\s*<div class="project-gallery[^"]*">)\s*<button\b[^>]*class="visual"[^>]*>[\s\S]*?<\/button>\s*(<\/div><div class="project-info">)/,(_,start,end)=>start+drgoCarousel+end,'Dr. GO carousel replaces original mockup');
 replaceRequired(/<div class="section-kicker"><span>02 \/ Portafolio<\/span><span>[^<]*<\/span><\/div>/,'','portfolio kicker');
 replaceRequired(/<div class="section-kicker"><span>03 \/ Contacto<\/span><span>[^<]*<\/span><\/div>/,'','contact kicker');
@@ -111,15 +111,35 @@ function makePortfolioCarousel(articleId,label,expectedCount){
  const article=source.slice(start,end);
  const gallery=article.match(/<div class="project-gallery triptych">([\s\S]*?)<\/div><div class="project-info">/);
  if(!gallery)throw new Error('Missing triptych gallery in '+articleId);
- const cards=[...gallery[1].matchAll(/<button\b[^>]*class="visual"[^>]*>[\s\S]*?<\/button>/g)].map(m=>m[0].replace('class="visual"','class="drgo-card"').replace(/<img([^>]*)>/,'<img$1 draggable="false">'));
+ const cards=[...gallery[1].matchAll(/<button\b[^>]*class="visual"[^>]*>[\s\S]*?<\/button>/g)].map(m=>{const card=m[0].replace('class="visual"','class="drgo-card"');const image=card.match(/<img\b([^>]*)>/);const width=Number(image?.[1].match(/\bwidth="(\d+)"/)?.[1]);const height=Number(image?.[1].match(/\bheight="(\d+)"/)?.[1]);if(!width||!height)throw new Error('Missing intrinsic image dimensions in '+articleId);return card.replace(/<button\b([^>]*)>/,(_,attrs)=>'<button'+attrs+' style="--slide-ratio:'+width+' / '+height+'">').replace(/<img([^>]*)>/,'<img$1 draggable="false">');});
  if(cards.length!==expectedCount)throw new Error('Expected '+expectedCount+' original images in '+articleId+', found '+cards.length);
- const carousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="'+label+'"><div class="drgo-deck" tabindex="0" aria-label="Arrastra o usa las flechas del teclado">'+cards.join('')+'</div><div class="drgo-toolbar"><button type="button" class="drgo-arrow drgo-prev" aria-label="Imagen anterior">←</button><span class="drgo-count" aria-live="off">01 / '+String(expectedCount).padStart(2,'0')+'</span><button type="button" class="drgo-arrow drgo-next" aria-label="Imagen siguiente">→</button><button type="button" class="drgo-expand">Ampliar ↗</button><button type="button" class="drgo-pause" aria-label="Pausar o reproducir carrusel" aria-pressed="false">Pausar</button></div><div class="drgo-progress" aria-hidden="true"></div></div>';
+ const carousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="'+label+'"><div class="drgo-deck" tabindex="0" aria-label="Desliza para explorar las imágenes">'+cards.join('')+'</div><div class="drgo-toolbar"><button type="button" class="drgo-expand">Ampliar ↗</button></div></div>';
  const replaced=article.replace(gallery[0],'<div class="project-gallery portfolio-carousel-gallery">'+carousel+'</div><div class="project-info">');
  source=source.slice(0,start)+replaced+source.slice(end);
 }
 makePortfolioCarousel('obra-08','Composición y manipulación fotográfica deportiva',3);
 makePortfolioCarousel('obra-09','Ilustración digital — Exploraciones visuales',4);
-const portfolioCardCSS='#creaciones #obra-02 .project-info{position:relative;top:auto;align-self:center;justify-content:center;height:auto;min-height:0;padding-block:0;box-sizing:border-box}#creaciones #obra-02 .project-index{margin-bottom:2px}#creaciones #obra-02 .project-description{max-width:58ch}#creaciones .project .project-gallery.portfolio-carousel-gallery{display:block;align-self:center;min-width:0;overflow:visible;background:transparent!important;padding:0;aspect-ratio:auto}';
+
+// V24 — separate the brand from the project name in every branded project heading.
+function splitProjectHeading(articleId,brand,project){
+ const start=source.indexOf('id="'+articleId+'"');
+ const end=source.indexOf('</article>',start);
+ if(start<0||end<0)throw new Error('Missing project heading container '+articleId);
+ const article=source.slice(start,end);
+ const original='<h3>'+brand+' — '+project+'</h3>';
+ if(!article.includes(original))throw new Error('Unexpected project heading in '+articleId);
+ const replacement='<h3><span class="project-brand">'+brand+'</span><span class="project-name">'+project+'</span></h3>';
+ source=source.slice(0,start)+article.replace(original,replacement)+source.slice(end);
+}
+splitProjectHeading('obra-01','Listerine','Dirección de arte y composición publicitaria');
+splitProjectHeading('obra-02','Clínica de Occidente','Conmemoraciones nacionales');
+splitProjectHeading('obra-03','Dr. GO','Desarrollo de línea gráfica');
+splitProjectHeading('obra-04','Buildt Academy','Diseño de presentación corporativa');
+splitProjectHeading('obra-05','Clínica de Occidente','Cuadernos y calendarios corporativos 2026');
+splitProjectHeading('obra-06','Insaid','Diseño y diagramación editorial');
+splitProjectHeading('obra-07','Yuseth Díaz','Identidad visual del EP ALMA');
+splitProjectHeading('obra-09','Ilustración digital','Exploraciones visuales');
+const portfolioCardCSS='#creaciones .project .project-info{align-items:center;text-align:center}#creaciones .project .project-info>div:nth-child(2){width:100%}#creaciones .project .project-info h3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12em;width:100%;text-align:center}#creaciones .project .project-info h3 .project-brand{display:block;font-size:1em;font-weight:700;line-height:1.08}#creaciones .project .project-info h3 .project-name{display:block;font-size:.84em;font-weight:400;line-height:1.2;letter-spacing:-.035em}#creaciones .project .project-index{width:100%;text-align:center}#creaciones .project .project-discipline{width:100%;text-align:center}#creaciones .project .project-description{width:100%;max-width:58ch;margin:0 auto;text-align:center}#creaciones #obra-02 .project-info{position:relative;top:auto;align-self:center;justify-content:center;height:auto;min-height:0;padding-block:0;box-sizing:border-box}#creaciones #obra-02 .project-index{margin-bottom:2px}#creaciones .project .project-gallery.portfolio-carousel-gallery{display:block;align-self:center;min-width:0;overflow:visible;background:transparent!important;padding:0;aspect-ratio:auto}';
 allMotionCSS += portfolioCardCSS;
 const faviconMarkup='<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=22"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=22"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=22">';
 replaceRequired(/<\/head\s*>/i,()=>faviconMarkup+'<style>'+allMotionCSS+'</style></head>', 'favicon and head');
@@ -143,4 +163,4 @@ await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V23: centered project copy and compact interactive carousels for sports and illustration galleries.');
+console.log('V24: centered project copy, two-level headings and simplified carousels.');
