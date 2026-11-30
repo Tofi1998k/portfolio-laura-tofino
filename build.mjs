@@ -53,7 +53,7 @@ const sharpStar=/<path fill="currentColor" d="M50 0 58 35 82 9 89 20 67 44 100 4
 const starCount=[...source.matchAll(sharpStar)].length;
 if(starCount!==2)throw new Error('Unexpected number of original decorative stars: '+starCount);
 source=source.replace(sharpStar,()=>brandStar);
-replaceRequired(/(<a class="wordmark"[^>]*>LT)<span>\*<\/span>/,(_,prefix)=>prefix+'<span class="wordmark-asterisk" aria-hidden="true"><svg viewBox="0 0 100 100">'+brandStar+'</svg></span>','navigation asterisk');
+// V25: the navigation wordmark is intentionally removed from the new centered menu.
 const emphasis=['Artes Visuales y Artes Plásticas','procesos analógicos y digitales','sensibilidad artística','pensamiento gráfico','diseño editorial','comunicación publicitaria','la composición, el color, la tipografía y la imagen','la experimentación','cuidado por los detalles','coherencia visual'];
 replaceRequired(/<p>Mi formación en Artes Visuales[\s\S]*?<\/p>\s*<p>Me interesa explorar[\s\S]*?<\/p>/,paragraphs=>{
  for(const phrase of emphasis){if(!paragraphs.includes(phrase))throw new Error('Missing profile emphasis: '+phrase);paragraphs=paragraphs.replace(phrase,'<strong>'+phrase+'</strong>');}
