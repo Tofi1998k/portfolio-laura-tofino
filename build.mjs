@@ -109,9 +109,9 @@ function makePortfolioCarousel(articleId,label){
  const end=source.indexOf('</article>',start);
  if(end<0)throw new Error('Missing closing article '+articleId);
  const article=source.slice(start,end);
- const gallery=article.match(/<div class="project-gallery triptych">([\\s\\S]*?)<\\/div><div class="project-info">/);
+ const gallery=article.match(/<div class="project-gallery triptych">([\s\S]*?)<\/div><div class="project-info">/);
  if(!gallery)throw new Error('Missing triptych gallery in '+articleId);
- const cards=[...gallery[1].matchAll(/<button\\b[^>]*class="visual"[^>]*>[\\s\\S]*?<\\/button>/g)].map(m=>m[0].replace('class="visual"','class="drgo-card"').replace(/<img([^>]*)>/,'<img$1 draggable="false">'));
+ const cards=[...gallery[1].matchAll(/<button\b[^>]*class="visual"[^>]*>[\s\S]*?<\/button>/g)].map(m=>m[0].replace('class="visual"','class="drgo-card"').replace(/<img([^>]*)>/,'<img$1 draggable="false">'));
  if(cards.length!==3)throw new Error('Expected exactly 3 original images in '+articleId+', found '+cards.length);
  const carousel='<div class="drgo-carousel" role="region" aria-roledescription="carrusel" aria-label="'+label+'"><div class="drgo-deck" tabindex="0" aria-label="Arrastra o usa las flechas del teclado">'+cards.join('')+'</div><div class="drgo-toolbar"><button type="button" class="drgo-arrow drgo-prev" aria-label="Imagen anterior">←</button><span class="drgo-count" aria-live="off">01 / 03</span><button type="button" class="drgo-arrow drgo-next" aria-label="Imagen siguiente">→</button><button type="button" class="drgo-expand">Ampliar ↗</button><button type="button" class="drgo-pause" aria-label="Pausar o reproducir carrusel" aria-pressed="false">Pausar</button></div><div class="drgo-progress" aria-hidden="true"></div></div>';
  const replaced=article.replace(gallery[0],'<div class="project-gallery portfolio-carousel-gallery">'+carousel+'</div><div class="project-info">');
@@ -119,8 +119,8 @@ function makePortfolioCarousel(articleId,label){
 }
 makePortfolioCarousel('obra-08','Composición y manipulación fotográfica deportiva');
 makePortfolioCarousel('obra-09','Ilustración digital — Exploraciones visuales');
-const portfolioCardCSS='#creaciones #obra-02 .project-info{position:relative;top:auto;align-self:center;justify-content:center;height:100%;min-height:100%;padding-block:0;box-sizing:border-box}#creaciones #obra-02 .project-index{margin-bottom:2px}#creaciones #obra-02 .project-description{max-width:58ch}#creaciones .project .project-gallery.portfolio-carousel-gallery{display:block;align-self:center;min-width:0;overflow:visible;background:transparent!important;padding:0;aspect-ratio:auto}';
-replaceRequired(/<\\/head\\s*>/i,()=>'<style>'+portfolioCardCSS+'</style></head>','V23 project card alignment');
+const portfolioCardCSS='#creaciones #obra-02 .project-info{position:relative;top:auto;align-self:center;justify-content:center;height:auto;min-height:0;padding-block:0;box-sizing:border-box}#creaciones #obra-02 .project-index{margin-bottom:2px}#creaciones #obra-02 .project-description{max-width:58ch}#creaciones .project .project-gallery.portfolio-carousel-gallery{display:block;align-self:center;min-width:0;overflow:visible;background:transparent!important;padding:0;aspect-ratio:auto}';
+replaceRequired(/<\/head\s*>/i,()=>'<style>'+portfolioCardCSS+'</style></head>','V23 project card alignment');
 const faviconMarkup='<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=22"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=22"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=22">';
 replaceRequired(/<\/head\s*>/i,()=>faviconMarkup+'<style>'+allMotionCSS+'</style></head>', 'favicon and head');
 replaceRequired(/<head\b[^>]*>/i,tag=>tag+'<script>'+motionPreference.replace(/<\/script/gi,'<\\/script')+'</script>','early motion preference');
