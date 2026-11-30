@@ -181,3 +181,75 @@ html[data-lt-motion="reduced"] [data-lab-progress]::after { transform: none; }
   #site-nav nav { gap: clamp(5px, 2vw, 10px); }
   #site-nav nav a { font-size: clamp(.63rem, 2.7vw, .74rem); }
 }
+
+
+/* PR #7 — alineación editorial, paleta de portada y retrato contenido. */
+.lab-heading {
+  display: block;
+}
+.lab-steps li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.lab-steps .lab-index {
+  display: block;
+  line-height: 1;
+}
+.lab-steps h3 {
+  min-height: 2.16em;
+  margin-top: 12px;
+  font-size: clamp(1rem, 1.8vw, 1.7rem);
+  line-height: 1.08;
+  letter-spacing: -.06em;
+}
+.lab-steps li p {
+  margin-top: 10px;
+}
+.lab-manifesto {
+  color: #302b28;
+  background: #eae6d7;
+}
+.lab-manifesto__figure {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.lab-manifesto__figure::before {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  border-radius: 50% 50% 0 0;
+  background: #f7f5ef;
+}
+.lab-manifesto__figure img {
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  width: 80%;
+  height: 80%;
+  max-width: none;
+  object-fit: contain;
+  transform: none;
+}
+.lab-manifesto__figure svg {
+  stroke: #302b28;
+}
+@media (max-width: 700px) {
+  .lab-steps h3 {
+    min-height: 0;
+  }
+  .lab-manifesto__figure {
+    width: 82%;
+    aspect-ratio: 1;
+  }
+  .lab-manifesto__figure img {
+    top: 10%;
+    left: 10%;
+    width: 80%;
+    height: 80%;
+    transform: none;
+  }
+}
