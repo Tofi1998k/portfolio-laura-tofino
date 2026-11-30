@@ -156,7 +156,7 @@ const wheel='<div class="lt-step-digit"><div class="lt-step-wheel">'+[0,1,2,3,4,
 const loaderMarkup='<div id="lt-step-loader" role="progressbar" aria-label="Cargando portafolio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+loaderBars+'<div class="lt-step-counter" aria-hidden="true"><span class="lt-step-label">Cargando</span><div class="lt-step-digits">'+wheel.repeat(3)+'</div></div></div>';
 replaceRequired(/<body\b[^>]*>/i,tag=>tag+loaderMarkup+'<script>'+motionCalls(loaderJS).replace(/<\/script/gi,'<\\/script')+'</script>','early branded loader');
 
-replaceRequired(/<\/body\s*>/i,()=>'<script>'+motionCalls(js+'\n'+aboutMotion+'\n'+carouselJS+'\n'+portfolioCarouselJS+'\\n'+navbarMenuJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
+replaceRequired(/<\/body\s*>/i,()=>'<script>'+motionCalls(js+'\n'+aboutMotion+'\n'+carouselJS+'\n'+portfolioCarouselJS+'\n'+navbarMenuJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets/drgo',{recursive:true});
 await copyFile('assets/favicon/favicon-16x16.png','dist/favicon-16x16.png');
 await copyFile('assets/favicon/favicon-32x32.png','dist/favicon-32x32.png');
