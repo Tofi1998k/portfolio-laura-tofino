@@ -27,6 +27,9 @@ function replaceRequired(pattern,replacement,label){
 
 const responsiveNav='<header class="site-nav" id="site-nav"><button class="nav-toggle" type="button" aria-label="Abrir menú" aria-controls="primary-navigation" aria-expanded="false"><span></span><span></span><span></span></button><nav id="primary-navigation" aria-label="Navegación principal"><a href="#sobre-mi">Sobre mí</a><a href="#creaciones">Proyectos</a><a href="#contacto">Contacto '+icons['arrow-up-right']+'</a></nav></header>';
 replaceRequired(/<header class="site-nav" id="site-nav">[\s\S]*?<\/header>/,responsiveNav,'compact responsive navigation');
+const footerLogo='<div class="footer-star"><img class="footer-logo" src="./assets/laura-logo-white.svg" alt="Logotipo de Laura Tofiño" loading="lazy" decoding="async"></div>';
+replaceRequired(/<div class="footer-star">[\s\S]*?<\/div>/,footerLogo,'footer brand mark');
+
 
 const location='<div class="intro-location" aria-label="Ubicada en Cali, Colombia"><div class="intro-location-copy"><span>Ubicada en</span><span>Cali, Colombia</span></div><div class="intro-location-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="23"/><ellipse cx="32" cy="32" rx="11" ry="23"/><path d="M9 32h46M13 20c10 5 28 5 38 0M13 44c10-5 28-5 38 0"/></g></svg></div></div>';
 replaceRequired(/(<div class="intro-top">)\s*<span>Cali, Colombia<\/span>/, '$1<span class="intro-old-location" aria-hidden="true">Cali, Colombia</span>', 'original location');
@@ -172,6 +175,7 @@ const handsBase64 = handsParts.join('');
 if (handsBase64.length !== 19904) throw new Error('La imagen de manos está incompleta');
 await writeFile('dist/assets/manos-entrelazadas.webp', Buffer.from(handsBase64, 'base64'));
 await copyFile('assets/portada-v21.webp','dist/assets/portada-v21.webp');
+await copyFile('assets/laura-logo-white.svg','dist/assets/laura-logo-white.svg');
 source = await externalizeMedia(await addCreativeLab(source));
 await writeFile('dist/index.html',source);
 await mkdir('dist/licenses',{recursive:true});
