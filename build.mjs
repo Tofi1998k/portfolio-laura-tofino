@@ -27,8 +27,6 @@ function replaceRequired(pattern,replacement,label){
 
 const responsiveNav='<header class="site-nav" id="site-nav"><button class="nav-toggle" type="button" aria-label="Abrir menú" aria-controls="primary-navigation" aria-expanded="false"><span></span><span></span><span></span></button><nav id="primary-navigation" aria-label="Navegación principal"><a href="#sobre-mi">Sobre mí</a><a href="#creaciones">Proyectos</a><a href="#contacto">Contacto '+icons['arrow-up-right']+'</a></nav></header>';
 replaceRequired(/<header class="site-nav" id="site-nav">[\s\S]*?<\/header>/,responsiveNav,'compact responsive navigation');
-const footerLogo='<div class="footer-star"><img class="footer-logo" src="./assets/laura-logo-white.svg" alt="Logotipo de Laura Tofiño" loading="lazy" decoding="async"></div>';
-replaceRequired(/<div class="footer-star">[\s\S]*?<\/div>/,footerLogo,'footer brand mark');
 
 
 const location='<div class="intro-location" aria-label="Ubicada en Cali, Colombia"><div class="intro-location-copy"><span>Ubicada en</span><span>Cali, Colombia</span></div><div class="intro-location-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="23"/><ellipse cx="32" cy="32" rx="11" ry="23"/><path d="M9 32h46M13 20c10 5 28 5 38 0M13 44c10-5 28-5 38 0"/></g></svg></div></div>';
@@ -56,6 +54,9 @@ const sharpStar=/<path fill="currentColor" d="M50 0 58 35 82 9 89 20 67 44 100 4
 const starCount=[...source.matchAll(sharpStar)].length;
 if(starCount!==2)throw new Error('Unexpected number of original decorative stars: '+starCount);
 source=source.replace(sharpStar,()=>brandStar);
+const footerLogo='<div class="footer-star"><img class="footer-logo" src="./assets/laura-logo-white.svg" alt="Logotipo de Laura Tofiño" loading="lazy" decoding="async"></div>';
+replaceRequired(/<div class="footer-star">[\s\S]*?<\/div>/,footerLogo,'footer brand mark');
+
 // V25: the navigation wordmark is intentionally removed from the new centered menu.
 const emphasis=['Artes Visuales y Artes Plásticas','procesos analógicos y digitales','sensibilidad artística','pensamiento gráfico','diseño editorial','comunicación publicitaria','la composición, el color, la tipografía y la imagen','la experimentación','cuidado por los detalles','coherencia visual'];
 replaceRequired(/<p>Mi formación en Artes Visuales[\s\S]*?<\/p>\s*<p>Me interesa explorar[\s\S]*?<\/p>/,paragraphs=>{
