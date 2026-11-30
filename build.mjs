@@ -120,7 +120,7 @@ function makePortfolioCarousel(articleId,label,expectedCount){
 makePortfolioCarousel('obra-08','Composición y manipulación fotográfica deportiva',3);
 makePortfolioCarousel('obra-09','Ilustración digital — Exploraciones visuales',4);
 const portfolioCardCSS='#creaciones #obra-02 .project-info{position:relative;top:auto;align-self:center;justify-content:center;height:auto;min-height:0;padding-block:0;box-sizing:border-box}#creaciones #obra-02 .project-index{margin-bottom:2px}#creaciones #obra-02 .project-description{max-width:58ch}#creaciones .project .project-gallery.portfolio-carousel-gallery{display:block;align-self:center;min-width:0;overflow:visible;background:transparent!important;padding:0;aspect-ratio:auto}';
-replaceRequired(/<\/head\s*>/i,()=>'<style>'+portfolioCardCSS+'</style></head>','V23 project card alignment');
+allMotionCSS += portfolioCardCSS;
 const faviconMarkup='<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=22"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=22"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=22">';
 replaceRequired(/<\/head\s*>/i,()=>faviconMarkup+'<style>'+allMotionCSS+'</style></head>', 'favicon and head');
 replaceRequired(/<head\b[^>]*>/i,tag=>tag+'<script>'+motionPreference.replace(/<\/script/gi,'<\\/script')+'</script>','early motion preference');
