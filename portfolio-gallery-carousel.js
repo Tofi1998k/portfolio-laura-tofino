@@ -28,7 +28,7 @@
    card.tabIndex=i===idx?0:-1;
    card.setAttribute('aria-current',i===idx?'true':'false');
   });
-  if(idx!==active){active=idx;count.textContent=String(idx+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');progress.style.setProperty('--drgo-index',idx);}
+  if(idx!==active){active=idx;count.textContent=String(idx+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');progress.style.setProperty('--drgo-index',idx);progress.style.setProperty('--drgo-step',(100/N)+'%');}
  }
  function settle(target){
   cancelAnimationFrame(raf);const from=pos,delta=target-from,start=performance.now();
