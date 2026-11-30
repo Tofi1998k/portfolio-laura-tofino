@@ -41,7 +41,7 @@ replaceRequired(/<div class="intro-image"><img[^>]*><\/div>/,()=>'<div class="in
 const coverCSS='#presentacion .intro-image{isolation:isolate}#presentacion .intro-image img{mix-blend-mode:multiply;height:130%}@media(max-width:800px){#presentacion .intro-image img{height:86%;top:14%;max-width:100%;object-position:center bottom}}';
 replaceRequired(/<div class="intro-top">[\s\S]*?<\/div>/,'','redundant intro header');
 // V21: replace only the biography portrait with its separate asset.
-replaceRequired(/<img class="portrait"[^>]*>/,()=>'<img class="portrait" src="./assets/biografia-v21.webp" alt="Retrato de Laura Tofiño en blanco y negro, con gafas y gorra" width="960" height="1225" loading="lazy" decoding="async">','new biography portrait');
+replaceRequired(/<img class="portrait"[^>]*>/,()=>'<img class="portrait" src="./assets/biografia-v22.avif" alt="Retrato de Laura Tofiño en blanco y negro, con gafas y gorra" width="960" height="1225" loading="lazy" decoding="async">','new biography portrait');
 const biographyCSS='#sobre-mi .portrait-bg .portrait{width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom}';
 
 replaceRequired(/<div class="section-kicker"><span>01 \/ Perfil<\/span><span>[^<]*<\/span><\/div>/,'','profile heading');
@@ -169,7 +169,12 @@ await copyFile('assets/favicon/favicon-16x16.png','dist/favicon-16x16.png');
 await copyFile('assets/favicon/favicon-32x32.png','dist/favicon-32x32.png');
 await copyFile('assets/favicon/apple-touch-icon.png','dist/apple-touch-icon.png');
 for(let n=40;n<=45;n++)await copyFile('assets/drgo/'+n+'.webp','dist/assets/drgo/'+n+'.webp');
-await copyFile('assets/biografia-v21.webp','dist/assets/biografia-v21.webp');
+const biographyBase64 = [
+  await readFile('assets/biografia-v22.part-01.b64','utf8'),
+  await readFile('assets/biografia-v22.part-02.b64','utf8'),
+  await readFile('assets/biografia-v22.part-03.b64','utf8')
+].join('');
+await writeFile('dist/assets/biografia-v22.avif', Buffer.from(biographyBase64, 'base64'));
 const handsParts = await Promise.all(
   Array.from({ length: 5 }, (_, index) =>
     readFile(`assets/manos-entrelazadas/part-${String(index + 1).padStart(2, '0')}.b64`, 'utf8')
