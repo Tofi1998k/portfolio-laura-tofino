@@ -1,5 +1,6 @@
 import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
 import {icons} from './lucide-icons.mjs';
+import { addCreativeLab, externalizeMedia } from './creative-lab.mjs';
 let source=await readFile('index.html','utf8');
 const css=await readFile('stacking-projects.css','utf8');
 const js=await readFile('stacking-projects.js','utf8');
@@ -157,6 +158,7 @@ await copyFile('assets/favicon/apple-touch-icon.png','dist/apple-touch-icon.png'
 for(let n=40;n<=45;n++)await copyFile('assets/drgo/'+n+'.webp','dist/assets/drgo/'+n+'.webp');
 await copyFile('assets/biografia-v21.webp','dist/assets/biografia-v21.webp');
 await copyFile('assets/portada-v21.webp','dist/assets/portada-v21.webp');
+source = await externalizeMedia(await addCreativeLab(source));
 await writeFile('dist/index.html',source);
 await mkdir('dist/licenses',{recursive:true});
 await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
