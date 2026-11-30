@@ -173,7 +173,8 @@ const biographyBase64 = [
   await readFile('assets/biografia-v22.part-01.b64','utf8'),
   await readFile('assets/biografia-v22.part-02.b64','utf8'),
   await readFile('assets/biografia-v22.part-03.b64','utf8'),
-  await readFile('assets/biografia-v22.part-04.b64','utf8')
+  await readFile('assets/biografia-v22.part-04a.b64','utf8'),
+  await readFile('assets/biografia-v22.part-04b.b64','utf8')
 ].join('');
 await writeFile('dist/assets/biografia-v22.webp', Buffer.from(biographyBase64, 'base64'));
 const handsParts = await Promise.all(
