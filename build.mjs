@@ -100,7 +100,8 @@ source=motionCalls(source);
 source=source.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,tag=>motionCSS(tag));
 const allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS,biographyCSS,coverCSS].join('\n'));
 
-replaceRequired(/<\/head\s*>/i,()=>'<style>'+allMotionCSS+'</style></head>', 'head');
+const faviconMarkup='<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=22"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=22"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=22">';
+replaceRequired(/<\/head\s*>/i,()=>faviconMarkup+'<style>'+allMotionCSS+'</style></head>', 'favicon and head');
 replaceRequired(/<head\b[^>]*>/i,tag=>tag+'<script>'+motionPreference.replace(/<\/script/gi,'<\\/script')+'</script>','early motion preference');
 const loaderBars=Array.from({length:7},()=>'<div class="lt-step-bar" aria-hidden="true"><div class="lt-step-band"></div><div class="lt-step-band"></div><div class="lt-step-band"></div></div>').join('');
 const wheel='<div class="lt-step-digit"><div class="lt-step-wheel">'+[0,1,2,3,4,5,6,7,8,9,0].map(d=>'<span>'+d+'</span>').join('')+'</div></div>';
@@ -109,6 +110,9 @@ replaceRequired(/<body\b[^>]*>/i,tag=>tag+loaderMarkup+'<script>'+motionCalls(lo
 
 replaceRequired(/<\/body\s*>/i,()=>'<script>'+motionCalls(js+'\n'+aboutMotion+'\n'+carouselJS).replace(/<\/script/gi,'<\\/script')+'</script></body>', 'body');
 await mkdir('dist/assets/drgo',{recursive:true});
+await copyFile('assets/favicon/favicon-16x16.png','dist/favicon-16x16.png');
+await copyFile('assets/favicon/favicon-32x32.png','dist/favicon-32x32.png');
+await copyFile('assets/favicon/apple-touch-icon.png','dist/apple-touch-icon.png');
 for(let n=40;n<=45;n++)await copyFile('assets/drgo/'+n+'.webp','dist/assets/drgo/'+n+'.webp');
 await copyFile('assets/biografia-v21.webp','dist/assets/biografia-v21.webp');
 await copyFile('assets/portada-v21.webp','dist/assets/portada-v21.webp');
@@ -118,4 +122,4 @@ await copyFile('licenses/lucide.txt','dist/licenses/lucide.txt');
 await copyFile('assets/ilustracion-palenquera.webp','dist/assets/ilustracion-palenquera.webp');
 await copyFile('stacking-projects.css','dist/stacking-projects.css');
 await copyFile('stacking-projects.js','dist/stacking-projects.js');
-console.log('V21: independent new cover and biography photographs; prior responsive motion preserved.');
+console.log('V22: exact custom logo silhouette as habano browser favicon across desktop and mobile.');
