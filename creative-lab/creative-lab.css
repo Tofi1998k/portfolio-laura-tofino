@@ -253,3 +253,32 @@ html[data-lt-motion="reduced"] [data-lab-progress]::after { transform: none; }
     transform: none;
   }
 }
+
+
+/* PR #7 — espaciado de texto, encuadre de manos y cierre de proyectos. */
+.lab-manifesto h2 {
+  margin: 24px 0 clamp(34px, 3vw, 44px);
+}
+.lab-manifesto__figure img {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  transform: translateY(-50%);
+}
+
+/* El manifiesto comienza inmediatamente después de la última tarjeta. */
+#creaciones {
+  padding-bottom: 0;
+}
+#creaciones .project-list {
+  padding-bottom: 0;
+}
+#creaciones .project-list > .project:last-child {
+  margin-bottom: 0;
+}
+.lab-manifesto {
+  padding-top: clamp(28px, 3vw, 48px);
+}
