@@ -43,6 +43,12 @@ replaceRequired(/<div class="intro-top">[\s\S]*?<\/div>/,'','redundant intro hea
 // V21: replace only the biography portrait with its separate asset.
 replaceRequired(/<img class="portrait"[^>]*>/,()=>'<img class="portrait" src="./assets/biografia-v22.webp" alt="Retrato de Laura Tofiño en blanco y negro, con gafas y gorra" width="960" height="1225" loading="lazy" decoding="async">','new biography portrait');
 const biographyCSS='#sobre-mi .portrait-bg .portrait{width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom}';
+const biographyToolRows=[
+  ['Herramientas de diseño y edición',['Adobe Photoshop','Adobe Illustrator','Adobe Premiere','Adobe Lightroom','Figma']],
+  ['Herramientas de inteligencia artificial',['Adobe Firefly','ChatGPT','Gemini','Magnific AI','Claude']]
+];
+const biographyToolsMarkup='<div class="about-tools" aria-label="Herramientas de diseño e inteligencia artificial">'+biographyToolRows.map(([label,tools])=>'<div class="about-tools-row" role="list" aria-label="'+label+'">'+tools.map(tool=>'<span class="about-tool-chip" role="listitem">'+tool+'</span>').join('')+'</div>').join('')+'</div>';
+replaceRequired(/(<div class="about-meta">[\s\S]*?<\/div><\/div>)(<a class="text-link" href="#creaciones">)/,'$1'+biographyToolsMarkup+'$2','biography tools');
 
 replaceRequired(/<div class="section-kicker"><span>01 \/ Perfil<\/span><span>[^<]*<\/span><\/div>/,'','profile heading');
 replaceRequired(/<div class="portrait-caption">[\s\S]*?<\/div>/,'','duplicate portrait caption');
@@ -91,6 +97,88 @@ source=source.replace(oldPause,()=>icons.pause).replace(oldPlay,()=>icons.play);
 const companyLink=(name,url)=>'<a class="experience-link" href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+'</a>';
 replaceRequired(/(ZIRA)(\s*·\s*)(Clínica de Occidente)(\s*·\s*)(Mimusa)/,(_,zira,sep1,clinica,sep2,mimusa)=>companyLink(zira,'https://zira.agency/')+sep1+companyLink(clinica,'https://clinicadeoccidente.com.co/')+sep2+companyLink(mimusa,'https://www.mimusa.io/'),'experience company links');
 const experienceCSS='#sobre-mi .experience-link{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none}#sobre-mi .experience-link:hover,#sobre-mi .experience-link:focus-visible{text-decoration:underline;text-underline-offset:.2em}';
+const biographyToolsCSS=\`
+@media(min-width:801px){
+  #sobre-mi .about-copy{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-self:stretch;
+    width:100%;
+    max-width:680px;
+    min-height:100%;
+    margin-inline:auto;
+    padding:clamp(28px,4vh,54px) 0;
+    box-sizing:border-box;
+  }
+}
+#sobre-mi .about-tools{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  width:100%;
+  margin-top:clamp(18px,2vw,26px);
+}
+#sobre-mi .about-tools-row{
+  display:flex;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:8px;
+  width:100%;
+}
+#sobre-mi .about-tool-chip{
+  position:relative;
+  z-index:0;
+  display:inline-flex;
+  flex:1 1 0;
+  min-width:0;
+  min-height:38px;
+  align-items:center;
+  justify-content:center;
+  padding:8px 9px;
+  border:1px solid rgba(247,245,239,.82);
+  border-radius:999px;
+  background:transparent;
+  color:var(--paper);
+  font-size:clamp(9px,.78vw,12px);
+  font-weight:500;
+  line-height:1.25;
+  text-align:center;
+  overflow-wrap:anywhere;
+  transition:transform .22s cubic-bezier(.2,.75,.22,1),background-color .22s ease;
+  transform-origin:center;
+}
+@media(hover:hover) and (pointer:fine){
+  #sobre-mi .about-tool-chip:hover{
+    z-index:1;
+    transform:scale(1.045);
+    background:rgba(247,245,239,.08);
+  }
+}
+@media(max-width:800px){
+  #sobre-mi .about-tools{
+    margin-top:20px;
+  }
+  #sobre-mi .about-tools-row{
+    width:100%;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    padding:2px 2px 8px;
+  }
+  #sobre-mi .about-tools-row::-webkit-scrollbar{display:none}
+  #sobre-mi .about-tool-chip{
+    flex:0 0 auto;
+    min-height:38px;
+    padding:8px 13px;
+    font-size:11px;
+    white-space:nowrap;
+    overflow-wrap:normal;
+  }
+}
+\`;
 
 // V19: apply the same motion policy to original scripts, all add-ons and CSS.
 const motionCalls=s=>s.replace(/matchMedia\(\s*(['"])\(prefers-reduced-motion:\s*reduce\)\1\s*\)/g,'window.ltMotion');
@@ -113,7 +201,7 @@ replaceRequired(/function changed\(\)\{init\(\)\}/,"function changed(){init()}wi
 replaceRequired(/maxPixelRatio:1\.8/,"maxPixelRatio:matchMedia('(max-width:800px)').matches?1.35:1.8",'mobile book resolution');
 source=motionCalls(source);
 source=source.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,tag=>motionCSS(tag));
-let allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,portfolioCarouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,mobileCSS,biographyCSS,coverCSS,navbarMenuCSS].join('\n'));
+let allMotionCSS=motionCSS([css,refinements,compact,brandPolish,carouselCSS,portfolioCarouselCSS,iconCSS,navbarCSS,loaderCSS,experienceCSS,biographyToolsCSS,mobileCSS,biographyCSS,coverCSS,navbarMenuCSS].join('\n'));
 
 // V23 — convert the existing three-image sports and illustration galleries into compact interactive carousels.
 function makePortfolioCarousel(articleId,label,expectedCount){
