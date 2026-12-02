@@ -134,7 +134,8 @@
   #site-nav nav{
     position:absolute;
     top:calc(100% + 9px);
-    left:50%;
+    left:auto;
+    right:0;
     display:flex;
     width:min(232px,calc(100vw - 32px));
     flex-direction:column;
@@ -151,14 +152,14 @@
     opacity:0;
     visibility:hidden;
     pointer-events:none;
-    transform:translate(-50%,-8px);
+    transform:translateY(-8px);
     transition:opacity .22s ease,transform .28s ease,visibility 0s linear .3s;
   }
   #site-nav.is-open nav{
     opacity:1;
     visibility:visible;
     pointer-events:auto;
-    transform:translate(-50%,0);
+    transform:translateY(0);
     transition-delay:0s;
   }
   #site-nav nav a{
