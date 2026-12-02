@@ -1,4 +1,5 @@
 const manifesto = document.querySelector('.lab-manifesto');
+const steps = document.querySelector('.lab-steps');
 const rails = [...document.querySelectorAll('[data-lab-progress]')];
 const visible = new Set();
 const nav = document.getElementById('site-nav');
@@ -30,14 +31,20 @@ if ('IntersectionObserver' in window) {
   const once = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
       if (!isIntersecting) continue;
-      target.classList.add(target === manifesto ? 'lab-in-view' : 'lab-arrived');
+      if (target === manifesto) target.classList.add('lab-in-view');
+      else if (target === steps) target.classList.add('lab-steps-in-view');
+      else target.classList.add('lab-arrived');
       once.unobserve(target);
     }
   }, { threshold: .08 });
   if (!reduced()) {
     manifesto.classList.add('lab-motion-armed');
     once.observe(manifesto);
-    document.querySelectorAll('.lab-timeline li, .lab-steps li').forEach((item) => {
+    if (steps) {
+      steps.classList.add('lab-steps-motion-armed');
+      once.observe(steps);
+    }
+    document.querySelectorAll('.lab-timeline li').forEach((item) => {
       item.classList.add('lab-waypoint');
       once.observe(item);
     });
