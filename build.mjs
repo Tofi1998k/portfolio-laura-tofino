@@ -54,8 +54,7 @@ const sharpStar=/<path fill="currentColor" d="M50 0 58 35 82 9 89 20 67 44 100 4
 const starCount=[...source.matchAll(sharpStar)].length;
 if(starCount!==2)throw new Error('Unexpected number of original decorative stars: '+starCount);
 source=source.replace(sharpStar,()=>brandStar);
-const footerLogo='<div class="footer-star"><img class="footer-logo" src="./assets/laura-logo-white.svg" alt="Logotipo de Laura Tofiño" loading="lazy" decoding="async"></div>';
-replaceRequired(/<div class="footer-star">[\s\S]*?<\/div>/,footerLogo,'footer brand mark');
+// Se conserva el asterisco original del footer; el logotipo personal ya no se inyecta.
 
 // V25: the navigation wordmark is intentionally removed from the new centered menu.
 const emphasis=['Artes Visuales y Artes Plásticas','procesos analógicos y digitales','sensibilidad artística','pensamiento gráfico','diseño editorial','comunicación publicitaria','la composición, el color, la tipografía y la imagen','la experimentación','cuidado por los detalles','coherencia visual'];
@@ -186,7 +185,7 @@ const handsBase64 = handsParts.join('');
 if (handsBase64.length !== 19904) throw new Error('La imagen de manos está incompleta');
 await writeFile('dist/assets/manos-entrelazadas.webp', Buffer.from(handsBase64, 'base64'));
 await copyFile('assets/portada-v21.webp','dist/assets/portada-v21.webp');
-await copyFile('assets/laura-logo-white.svg','dist/assets/laura-logo-white.svg');
+// El SVG del logotipo personal no se publica en dist.
 source = await externalizeMedia(await addCreativeLab(source));
 await writeFile('dist/index.html',source);
 await mkdir('dist/licenses',{recursive:true});
