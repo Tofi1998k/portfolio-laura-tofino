@@ -136,8 +136,21 @@ html[data-lt-motion="full"] .lab-motion-armed.lab-in-view .lab-mask > span {
 }
 .lab-motion-armed .lab-mask:nth-child(2) > span { transition-delay: .12s !important; }
 .lab-motion-armed .lab-mask:nth-child(3) > span { transition-delay: .24s !important; }
-html[data-lt-motion="full"] .lab-steps li.lab-waypoint { transform: translateY(10px); transition: transform .55s ease-out; }
-html[data-lt-motion="full"] .lab-steps li.lab-arrived { transform: translateY(0); }
+html[data-lt-motion="full"] .lab-steps.lab-steps-motion-armed > li {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity .65s cubic-bezier(.2,.75,.22,1),
+    transform .65s cubic-bezier(.2,.75,.22,1);
+}
+html[data-lt-motion="full"] .lab-steps.lab-steps-motion-armed.lab-steps-in-view > li {
+  opacity: 1;
+  transform: translateY(0);
+}
+html[data-lt-motion="full"] .lab-steps.lab-steps-motion-armed > li:nth-child(1) { transition-delay: 0s; }
+html[data-lt-motion="full"] .lab-steps.lab-steps-motion-armed > li:nth-child(2) { transition-delay: .16s; }
+html[data-lt-motion="full"] .lab-steps.lab-steps-motion-armed > li:nth-child(3) { transition-delay: .32s; }
+html[data-lt-motion="full"] .lab-steps.lab-steps-motion-armed > li:nth-child(4) { transition-delay: .48s; }
 html[data-lt-motion="reduced"] .lab *, html[data-lt-motion="reduced"] #contacto .contact-main a { transition: none !important; }
 html[data-lt-motion="reduced"] [data-lab-progress]::after { transform: none; }
 
