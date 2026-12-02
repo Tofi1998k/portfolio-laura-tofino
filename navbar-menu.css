@@ -86,15 +86,21 @@
 @media(max-width:800px){
   #site-nav{
     top:calc(9px + env(safe-area-inset-top));
-    left:50%;
-    right:auto;
+    left:auto;
+    right:14px;
     width:48px;
     max-width:calc(100vw - 28px);
     min-height:48px;
     height:48px;
     padding:3px;
     border-radius:50%;
-    transform:translate(-50%,0);
+    transform:none;
+  }
+  #site-nav.shown,
+  #site-nav:focus-within,
+  #site-nav.is-open{transform:none}
+  #site-nav:not(.shown):not(:focus-within):not(.is-open){
+    transform:translateY(calc(-100% - 28px));
   }
   #site-nav .nav-toggle{
     display:flex;
