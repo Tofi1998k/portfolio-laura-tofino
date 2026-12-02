@@ -97,7 +97,7 @@ source=source.replace(oldPause,()=>icons.pause).replace(oldPlay,()=>icons.play);
 const companyLink=(name,url)=>'<a class="experience-link" href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+'</a>';
 replaceRequired(/(ZIRA)(\s*·\s*)(Clínica de Occidente)(\s*·\s*)(Mimusa)/,(_,zira,sep1,clinica,sep2,mimusa)=>companyLink(zira,'https://zira.agency/')+sep1+companyLink(clinica,'https://clinicadeoccidente.com.co/')+sep2+companyLink(mimusa,'https://www.mimusa.io/'),'experience company links');
 const experienceCSS='#sobre-mi .experience-link{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none}#sobre-mi .experience-link:hover,#sobre-mi .experience-link:focus-visible{text-decoration:underline;text-underline-offset:.2em}';
-const biographyToolsCSS=\`
+const biographyToolsCSS=`
 @media(min-width:801px){
   #sobre-mi .about-copy{
     display:flex;
@@ -178,7 +178,7 @@ const biographyToolsCSS=\`
     overflow-wrap:normal;
   }
 }
-\`;
+`;
 
 // V19: apply the same motion policy to original scripts, all add-ons and CSS.
 const motionCalls=s=>s.replace(/matchMedia\(\s*(['"])\(prefers-reduced-motion:\s*reduce\)\1\s*\)/g,'window.ltMotion');
